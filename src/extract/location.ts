@@ -32,7 +32,7 @@ export function parseLocations(text: string | null | undefined): LocationRow[] {
   // Split on "/" or ";" or " or " but not inside parentheses.
   const parts: string[] = [];
   let depth = 0, cur = "";
-  for (const ch of text) {
+  for (const ch of text.replace(/\s+or\s+/gi, " / ")) {
     if (ch === "(") depth++;
     if (ch === ")") depth = Math.max(0, depth - 1);
     if ((ch === "/" || ch === ";" || ch === "|") && depth === 0) { parts.push(cur); cur = ""; } else cur += ch;

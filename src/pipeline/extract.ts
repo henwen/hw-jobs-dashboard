@@ -3,7 +3,7 @@ import { EXTRACT_MODEL, EXTRACTION_VERSION, extractPosting, type Extraction } fr
 import { loadSkillIndex, matchSkill, normTerm } from "../extract/skills.js";
 import { addLocations, upsertComp } from "./store.js";
 
-const LIMIT = Number(process.env.EXTRACT_LIMIT ?? 50);
+const LIMIT = Number(process.env.EXTRACT_LIMIT || 100);
 const RANK = { required: 3, preferred: 2, mentioned: 1 } as const;
 
 /** Write one extraction. Board/ATS values win over LLM values where both exist. */

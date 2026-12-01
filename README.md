@@ -18,7 +18,10 @@ designengineer.io ──(1 request per poll)──► parse listings ──► p
 2. **Enrich**: for new postings, fetch the full job from the employer's ATS. Ashby's public posting API returns description + structured comp; Greenhouse/Lever public APIs likewise; everything else via schema.org `JobPosting` JSON-LD or readable page text. Raw bodies go in `raw_fetches` so nothing has to be re-fetched to re-parse.
 3. **Extract** (`npm run extract`): Claude reads each description (last 6 months only) and returns structured JSON: skills (required / preferred / mentioned, with an evidence quote), seniority, years of experience, focus area, design-system work, portfolio requirement, B2B/B2C. Skills are mapped to the `skills` taxonomy via aliases; anything unmapped lands in `unmapped_skills` for review. Skipped if `ANTHROPIC_API_KEY` isn't set.
 4. **Company boards** (`npm run ingest:companies`): ~70 companies known for design engineering (Vercel, Linear, Figma, Stripe, Notion, OpenAI, Airbnb, ...) polled directly through their public Ashby / Greenhouse / Lever job-board APIs, filtered to design engineer, UX engineer, design technologist, creative developer, prototyper and front-end titles. Edit the list in `src/sources/company-boards.ts`. The same job seen on several sources is stored once.
-5. **Backfill** (`npm run backfill:wayback`): rebuild delisted postings from Internet Archive snapshots of the board (last 6 months by default, `BACKFILL_MONTHS` to change).
+5. **Job APIs** (`npm run ingest:apis`), all official public APIs:
+   - **Hacker News "Who is hiring?"** via the Algolia HN API: monthly threads for the last 6 months; each top-level comment naming an in-scope role becomes a posting (current month's thread = live, older = history).
+   - **Himalayas** (`HIMALAYAS_API_KEY` optional secret raises rate limits) and **Jobicy**: remote jobs searched by role keywords, with structured salary. Their terms ask for source credit and no redistribution to other job boards; we keep their links as the source and the data stays private.
+6. **Backfill** (`npm run backfill:wayback`): rebuild delisted postings from Internet Archive snapshots of the board (last 6 months by default, `BACKFILL_MONTHS` to change).
 
 Precedence for pay: ATS data beats LLM-extracted beats board card. Precedence for post date: the earliest known.
 
