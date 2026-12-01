@@ -17,13 +17,14 @@ designengineer.io ──(1 request per poll)──► parse listings ──► p
 1. **Ingest** (`npm run ingest`): fetch designengineer.io once, read the listing data embedded in the page (exact post date, salary, equity, company domain), upsert. Listings that disappear are marked closed; relisted ones reopen.
 2. **Enrich**: for new postings, fetch the full job from the employer's ATS. Ashby's public posting API returns description + structured comp; Greenhouse/Lever public APIs likewise; everything else via schema.org `JobPosting` JSON-LD or readable page text. Raw bodies go in `raw_fetches` so nothing has to be re-fetched to re-parse.
 3. **Extract** (`npm run extract`): Claude reads each description (last 6 months only) and returns structured JSON: skills (required / preferred / mentioned, with an evidence quote), seniority, years of experience, focus area, design-system work, portfolio requirement, B2B/B2C. Skills are mapped to the `skills` taxonomy via aliases; anything unmapped lands in `unmapped_skills` for review. Skipped if `ANTHROPIC_API_KEY` isn't set.
-4. **Backfill** (`npm run backfill:wayback`): rebuild delisted postings from Internet Archive snapshots of the board (last 6 months by default, `BACKFILL_MONTHS` to change).
+4. **Company boards** (`npm run ingest:companies`): ~70 companies known for design engineering (Vercel, Linear, Figma, Stripe, Notion, OpenAI, Airbnb, ...) polled directly through their public Ashby / Greenhouse / Lever job-board APIs, filtered to design engineer, UX engineer, design technologist, creative developer, prototyper and front-end titles. Edit the list in `src/sources/company-boards.ts`. The same job seen on several sources is stored once.
+5. **Backfill** (`npm run backfill:wayback`): rebuild delisted postings from Internet Archive snapshots of the board (last 6 months by default, `BACKFILL_MONTHS` to change).
 
 Precedence for pay: ATS data beats LLM-extracted beats board card. Precedence for post date: the earliest known.
 
 ## Scraping etiquette
 
-designengineer.io (checked 2026-12-01) has no robots.txt and no terms page. It's a paid board, so we poll at most every 6 hours with one page request, send an honest User-Agent, space requests per host, cache raw responses, never store submitter/billing fields, and keep the data private. Full descriptions come from employers' own public ATS endpoints. Do not add LinkedIn/Indeed (their terms prohibit scraping); check robots.txt and terms before adding any new source.
+designengineer.io (checked 2026-12-01) has no robots.txt and no terms page. It's a paid board, so we poll at most every 6 hours with one page request, send an honest User-Agent, space requests per host, cache raw responses, never store submitter/billing fields, and keep the data private. Full descriptions come from employers' own public ATS endpoints. Y Combinator's terms (checked 2026-12-01) prohibit scraping, so we never fetch ycombinator.com; YC jobs linked from designengineer.io are looked up on the company's own Ashby board instead. Do not add LinkedIn/Indeed (their terms prohibit scraping); check robots.txt and terms before adding any new source.
 
 ## Setup
 

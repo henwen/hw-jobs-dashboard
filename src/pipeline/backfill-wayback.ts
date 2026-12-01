@@ -56,10 +56,10 @@ export async function backfillWayback(db: Db) {
   }
   // Descriptions: live ATS first (many old jobs are still open), else the archived posting page.
   let enriched = 0;
-  const rows = await db.query<{ id: number; apply_url: string }>(
-    `select id, apply_url from postings where description_fetched_at is null and id = any($1::bigint[])`, [[...firstSeenTs.keys()]]);
+  const rows = await db.query<{ id: number; apply_url: string; title_raw: string }>(
+    `select id, apply_url, title_raw from postings where description_fetched_at is null and id = any($1::bigint[])`, [[...firstSeenTs.keys()]]);
   for (const row of rows) {
-    const e = (await enrich(db, row.apply_url)) ?? (await enrichFromArchive(db, row.apply_url, firstSeenTs.get(Number(row.id))!).catch(() => null));
+    const e = (await enrich(db, row.apply_url, row.title_raw)) ?? (await enrichFromArchive(db, row.apply_url, firstSeenTs.get(Number(row.id))!).catch(() => null));
     if (e?.descriptionText) { await applyEnrichment(db, row.id, e); enriched++; }
     else await db.query(`update postings set description_fetched_at = now() where id = $1`, [row.id]);
   }

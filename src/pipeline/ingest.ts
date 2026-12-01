@@ -22,14 +22,14 @@ export async function ingestDesignEngineer(db: Db, html?: string): Promise<{ see
     if (!posts.length) throw new Error("parsed 0 listings: the page format probably changed");
 
     let created = 0, enriched = 0;
-    const toEnrich: Array<{ id: number; url: string }> = [];
+    const toEnrich: Array<{ id: number; url: string; title: string }> = [];
     for (const post of posts) {
       const r = await upsertBoardPost(db, src, post, { seenAt: started });
       if (r.inserted) created++;
-      if (r.needsEnrichment) toEnrich.push({ id: r.postingId, url: post.url });
+      if (r.needsEnrichment) toEnrich.push({ id: r.postingId, url: post.url, title: post.title });
     }
     for (const job of toEnrich.slice(0, MAX_ENRICH_PER_RUN)) {
-      const e = await enrich(db, job.url);
+      const e = await enrich(db, job.url, job.title);
       if (e) { await applyEnrichment(db, job.id, e); enriched++; }
       else await db.query(`update postings set description_fetched_at = now() where id = $1`, [job.id]); // don't retry dead links every poll
     }

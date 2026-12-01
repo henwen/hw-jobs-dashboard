@@ -9,10 +9,11 @@
     "ingest": "tsx src/pipeline/ingest.ts",
     "extract": "tsx src/pipeline/extract.ts",
     "backfill:wayback": "tsx src/pipeline/backfill-wayback.ts",
-    "poll": "npm run ingest && npm run extract",
+    "poll": "npm run ingest && npm run ingest:companies && npm run extract",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "report": "tsx src/pipeline/report.ts"
+    "report": "tsx src/pipeline/report.ts",
+    "ingest:companies": "tsx src/pipeline/ingest-companies.ts"
   },
   "engines": {
     "node": ">=20"

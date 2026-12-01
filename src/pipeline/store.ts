@@ -178,6 +178,7 @@ export async function markClosed(db: Db, source: number, runStartedAt: Date): Pr
      where p.is_active
        and exists (select 1 from posting_sightings s where s.posting_id = p.id and s.source_id = $1)
        and not exists (select 1 from posting_sightings s where s.posting_id = p.id and s.last_seen_at >= $2)
+       and not exists (select 1 from posting_sightings s where s.posting_id = p.id and s.source_id <> $1 and s.last_seen_at >= $2::timestamptz - interval '12 hours')
      returning p.id`, [source, runStartedAt.toISOString()]);
   return rows.length;
 }

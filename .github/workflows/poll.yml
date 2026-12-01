@@ -33,6 +33,9 @@ jobs:
       - name: Ingest designengineer.io
         if: ${{ github.event_name == 'schedule' || inputs.step == 'poll' }}
         run: npm run ingest
+      - name: Ingest company ATS boards
+        if: ${{ always() && (github.event_name == 'schedule' || inputs.step == 'poll') }}
+        run: npm run ingest:companies
       - name: Backfill from Wayback Machine (last 6 months)
         if: ${{ inputs.step == 'backfill-wayback' }}
         run: npm run backfill:wayback
