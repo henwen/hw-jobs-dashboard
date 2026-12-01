@@ -56,7 +56,7 @@ export async function runExtraction(db: Db, limit = LIMIT) {
      from postings p join companies c on c.id = p.company_id
      where p.description_text is not null and length(p.description_text) > 200
        and (p.extracted_at is null or p.extraction_version < $1)
-       and coalesce(p.posted_at, p.first_seen_at) >= analysis_window_start()
+       and p.last_seen_at >= analysis_window_start()
      order by coalesce(p.posted_at, p.first_seen_at) desc
      limit $2`, [EXTRACTION_VERSION, limit]);
   let ok = 0, failed = 0;

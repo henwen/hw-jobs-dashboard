@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type { Db } from "./db.js";
 
 export const USER_AGENT =
-  process.env.SCRAPER_USER_AGENT ??
+  process.env.SCRAPER_USER_AGENT ||
   "job-market-analyzer/0.1 (personal job market research; polite, low-frequency polling)";
 
 const lastHit = new Map<string, number>();

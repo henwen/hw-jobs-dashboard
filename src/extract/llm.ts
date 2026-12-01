@@ -4,7 +4,7 @@ import { z } from "zod";
 
 export const EXTRACTION_VERSION = 1;
 // Default per project convention; override with EXTRACT_MODEL (e.g. claude-haiku-5-5) to cut cost.
-export const EXTRACT_MODEL = process.env.EXTRACT_MODEL ?? "claude-opus-5-5";
+export const EXTRACT_MODEL = process.env.EXTRACT_MODEL || "claude-opus-5-5";
 
 export const ExtractionSchema = z.object({
   role_family: z.enum(["design_engineer", "ux_engineer", "design_technologist", "creative_developer", "frontend_engineer", "product_designer", "prototyper", "other"]),

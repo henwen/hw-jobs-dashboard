@@ -2,7 +2,7 @@
 
 Collects design engineer / UX engineer (and adjacent) job postings into a Supabase Postgres database, then answers: which skills are in demand, what it pays, where, at what seniority, and how often equity is offered.
 
-**Project rule:** analysis only uses postings from the **last 6 months**. Older rows are kept for history, flagged `is_dated` in `v_postings`, and excluded from every aggregate view. Change the window with `update app_settings set value = '9' where key = 'analysis_window_months';`.
+**Project rule:** analysis only uses postings that were **listed at some point in the last 6 months** (`last_seen_at`). A role opened 8 months ago that's still open counts; one that closed 7 months ago doesn't. Older rows are kept for history, flagged `is_dated` in `v_postings`, and excluded from every aggregate view. Change the window with `update app_settings set value = '9' where key = 'analysis_window_months';`.
 
 ## How it works
 

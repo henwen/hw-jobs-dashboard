@@ -42,11 +42,23 @@ describe("ingest → store → views", () => {
     expect(raws.some((r) => r.t.includes("submitter_email"))).toBe(false);
   });
 
-  it("flags postings older than the 6-month window and keeps them out of aggregates", async () => {
+  it("6-month rule: still-listed old postings count, postings last seen >6 months ago are dated", async () => {
+    // OldCo was first posted in March but is still on the board today, so it's current demand.
     const [old] = await db.query<any>(`select is_dated from v_postings where company = 'OldCo'`);
-    expect(old.is_dated).toBe(true);
+    expect(old.is_dated).toBe(false);
+    // A posting only seen in an archive snapshot 8 months ago is dated and excluded from aggregates.
+    const { upsertBoardPost, sourceId } = await import("../src/pipeline/store.js");
+    const src = await sourceId(db, "designengineer.io");
+    const seenAt = new Date(); seenAt.setMonth(seenAt.getMonth() - 8);
+    await upsertBoardPost(db, src, {
+      sourceListingId: "100", company: "Ancient Inc", companyDomain: "ancient.example", title: "Principal Design Engineer",
+      url: "https://ancient.example/jobs/1", location: "SF", salaryLow: 300000, salaryHigh: 400000, salaryText: null,
+      equity: null, postedAt: seenAt.toISOString(), raw: {},
+    }, { seenAt, historical: true });
+    const [anc] = await db.query<any>(`select is_dated, is_active from v_postings where company = 'Ancient Inc'`);
+    expect(anc).toMatchObject({ is_dated: true, is_active: false });
     const seniorities = await db.query<any>(`select seniority from v_comp_by_seniority`);
-    expect(seniorities.map((s) => s.seniority)).not.toContain("senior"); // OldCo was the only senior posting
+    expect(seniorities.map((s) => s.seniority)).not.toContain("principal");
   });
 
   it("re-polling is idempotent and closes listings that disappear", async () => {
