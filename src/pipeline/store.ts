@@ -50,7 +50,7 @@ export async function upsertBoardPost(db: Db, source: number, post: BoardPost, o
   const historical = !!opts.historical;
   const companyId = await upsertCompany(db, post.company, post.companyDomain);
   const ref = detectAts(post.url);
-  const key = dedupeKey(post.url, post.company, post.title);
+  const key = post.dedupeKey ?? dedupeKey(post.url, post.company, post.title);
 
   const [p] = await db.query<{ id: number; inserted: boolean; description_fetched_at: string | null }>(
     `insert into postings (company_id, dedupe_key, ats, ats_org, ats_job_id, apply_url, title_raw, title_normalized,

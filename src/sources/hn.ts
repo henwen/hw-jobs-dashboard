@@ -50,6 +50,10 @@ export function parseHnComment(c: HnComment): { company: string; title: string; 
   return { company, title, location, text, salaryText, equity: equityMatch?.[0] ?? null };
 }
 
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+/** Must match the SQL in migration 20261201000600. */
+export const hnKey = (company: string, title: string) => `hn:${slug(company)}:${slug(title)}`;
+
 export async function fetchHnPosts(db: Db | null, since: Date): Promise<Array<CompanyPost & { createdAt: string; isCurrentThread: boolean }>> {
   const threads = await listHiringThreads(since);
   const latest = threads.map((t) => t.created_at).sort().at(-1);
@@ -62,6 +66,8 @@ export async function fetchHnPosts(db: Db | null, since: Date): Promise<Array<Co
       const p = parseHnComment(c);
       if (!p) continue;
       const url = `https://news.ycombinator.com/item?id=${c.id}`;
+      // Companies repost every month: the same company + title is one posting seen across threads.
+      const key = hnKey(p.company, p.title);
       const sal = parseSalaryText(p.salaryText);
       const enriched: EnrichedJob = {
         source: "html_text", finalUrl: url, title: p.title, descriptionText: p.text,
@@ -70,7 +76,7 @@ export async function fetchHnPosts(db: Db | null, since: Date): Promise<Array<Co
         equity: p.equity ? { has: true, text: p.equity } : null,
       };
       out.push({
-        post: { sourceListingId: `hn:${c.id}`, company: p.company, companyDomain: null, title: p.title, url, location: p.location,
+        post: { sourceListingId: key, dedupeKey: key, company: p.company, companyDomain: null, title: p.title, url, location: p.location,
                 salaryLow: null, salaryHigh: null, salaryText: null, equity: null, postedAt: c.created_at,
                 raw: { hn_id: c.id, thread: t.title, header: p.text.split("\n")[0] } },
         enriched, createdAt: c.created_at, isCurrentThread: t.created_at === latest,

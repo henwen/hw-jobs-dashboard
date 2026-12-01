@@ -16,6 +16,8 @@ export interface BoardPost {
   equity: string | null;
   postedAt: string | null;
   raw: Record<string, unknown>;
+  /** Override how this listing dedupes into a posting (default: ATS job id or normalized URL). */
+  dedupeKey?: string;
 }
 
 // Fields the board's payload carries that we must never store.
