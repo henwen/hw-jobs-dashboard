@@ -7,9 +7,9 @@ on:
         type: choice
         options: [poll, migrate, backfill-wayback, extract-only, report]
         default: poll
-  # Scheduled polling is OFF until Wes approves it. To turn on (every 6 hours), uncomment:
-  # schedule:
-  #   - cron: "17 */6 * * *"
+  # Every 6 hours (00:17, 06:17, 12:17, 18:17 UTC). Comment out to pause.
+  schedule:
+    - cron: "17 */6 * * *"
 permissions:
   contents: read
 concurrency:
@@ -40,5 +40,5 @@ jobs:
         if: ${{ github.event_name == 'schedule' || (inputs.step != 'migrate' && inputs.step != 'report') }}
         run: npm run extract
       - name: Summary report
-        if: ${{ always() && inputs.step != 'migrate' }}
+        if: ${{ always() && (github.event_name == 'schedule' || inputs.step != 'migrate') }}
         run: npm run report

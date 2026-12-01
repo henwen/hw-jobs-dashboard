@@ -33,7 +33,7 @@ designengineer.io (checked 2026-12-01) has no robots.txt and no terms page. It's
    - Variable `EXTRACT_MODEL` (optional): e.g. `claude-haiku-5-5` for cheaper extraction.
 2. **Create tables**: Actions → *Poll job boards* → Run workflow → `migrate`.
 3. **First poll**: run it again with `poll`. Then `backfill-wayback` once.
-4. **Schedule**: uncomment the `schedule:` block in `.github/workflows/poll.yml`.
+4. **Schedule**: polling runs every 6 hours (`schedule:` in `.github/workflows/poll.yml`; comment it out to pause).
 
 Locally: `cp .env.example .env`, fill it in, then `node --env-file=.env --import tsx src/pipeline/migrate.ts` (or export the vars and use the npm scripts).
 
