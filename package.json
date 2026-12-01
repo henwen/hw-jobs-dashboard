@@ -1,0 +1,32 @@
+{
+  "name": "hw-jobs-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Collects design/UX engineer job postings into Supabase Postgres and analyzes skills, pay, location, seniority and equity.",
+  "scripts": {
+    "migrate": "tsx src/pipeline/migrate.ts",
+    "ingest": "tsx src/pipeline/ingest.ts",
+    "extract": "tsx src/pipeline/extract.ts",
+    "backfill:wayback": "tsx src/pipeline/backfill-wayback.ts",
+    "poll": "npm run ingest && npm run extract",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0",
+    "cheerio": "^1.2.0",
+    "postgres": "^4.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

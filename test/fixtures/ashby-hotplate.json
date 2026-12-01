@@ -1,0 +1,40 @@
+{
+ "apiVersion": "1",
+ "jobs": [
+  {
+   "id": "c3aac87f-3f15-4103-a278-18c3a9b83330",
+   "title": "Design Engineer",
+   "department": "Engineering",
+   "team": "Engineering",
+   "employmentType": "FullTime",
+   "location": "San Francisco Office",
+   "secondaryLocations": [],
+   "publishedAt": "2026-08-21T17:18:38.988+00:00",
+   "isListed": true,
+   "isRemote": false,
+   "workplaceType": "OnSite",
+   "jobUrl": "https://jobs.ashbyhq.com/hotplate/c3aac87f-3f15-4103-a278-18c3a9b83330",
+   "descriptionHtml": "<h1>About Hotplate</h1><p>We build tools for pop-up chefs.</p><h2>What you'll do</h2><ul><li>Ship polished React and TypeScript UI</li><li>Own our design system in Figma and code</li></ul><h2>Bonus</h2><ul><li>Framer Motion, WebGL</li></ul>",
+   "descriptionPlain": "ABOUT HOTPLATE\n\nWe build tools for pop-up chefs.\n\nWHAT YOU'LL DO\n\n - Ship polished React and TypeScript UI\n - Own our design system in Figma and code\n\nBONUS\n\n - Framer Motion, WebGL",
+   "compensation": {
+    "compensationTierSummary": "$180K \u2013 $220K \u2022 Offers Equity",
+    "summaryComponents": [
+     {
+      "compensationType": "EquityPercentage",
+      "currencyCode": null,
+      "interval": "NONE",
+      "maxValue": null,
+      "minValue": null
+     },
+     {
+      "compensationType": "Salary",
+      "currencyCode": "USD",
+      "interval": "1 YEAR",
+      "maxValue": 220000,
+      "minValue": 180000
+     }
+    ]
+   }
+  }
+ ]
+}

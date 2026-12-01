@@ -1,0 +1,96 @@
+import { readFileSync } from "node:fs";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { testDb } from "./pglite-db.js";
+import type { Db } from "../src/lib/db.js";
+
+// No network in tests: enrichment returns the Ashby fixture for Hotplate, nothing for everything else.
+vi.mock("../src/enrich/index.js", async () => {
+  const { ashbyJobToEnriched } = await import("../src/enrich/ashby.js");
+  const job = JSON.parse(readFileSync(new URL("./fixtures/ashby-hotplate.json", import.meta.url), "utf8")).jobs[0];
+  return { enrich: async (_db: unknown, url: string) => (url.includes("hotplate") ? ashbyJobToEnriched(job) : null) };
+});
+vi.mock("../src/lib/http.js", async (orig) => ({ ...(await orig<object>()), fetchText: async () => { throw new Error("network disabled in tests"); } }));
+
+const { ingestDesignEngineer } = await import("../src/pipeline/ingest.js");
+const { saveExtraction } = await import("../src/pipeline/extract.js");
+const { loadSkillIndex } = await import("../src/extract/skills.js");
+
+const html = readFileSync(new URL("./fixtures/designengineer-flight.html", import.meta.url), "utf8");
+let db: Db;
+
+beforeAll(async () => { db = await testDb(); });
+
+describe("ingest → store → views", () => {
+  it("ingests the board and enriches new postings", async () => {
+    const r = await ingestDesignEngineer(db, html);
+    expect(r).toMatchObject({ seen: 7, created: 7, enriched: 1, closed: 0 });
+    const [hot] = await db.query<any>(`select * from v_postings where company = 'Hotplate'`);
+    expect(hot).toMatchObject({ seniority: "unknown", role_family: "design_engineer", employment_type: "full_time", has_equity: true });
+    expect(Number(hot.salary_min_usd_annual)).toBe(180000);
+    // ATS publishedAt (Aug 21) is earlier than the board date, so it wins
+    expect(new Date(hot.posted_at).toISOString()).toBe("2026-08-21T17:18:38.988Z");
+    const [comp] = await db.query<any>(`select source from compensation c join postings p on p.id = c.posting_id where p.apply_url like '%hotplate%'`);
+    expect(comp.source).toBe("ats");
+  });
+
+  it("stores equity, locations and strips PII from raw listings", async () => {
+    const [gym] = await db.query<any>(`select * from v_postings where company = 'Gym Class'`);
+    expect(gym).toMatchObject({ seniority: "staff", remote_ok: true });
+    expect(Number(gym.equity_min_pct)).toBe(0.1);
+    expect(Number(gym.equity_max_pct)).toBe(0.5);
+    const raws = await db.query<any>(`select listing_raw::text as t from posting_sightings`);
+    expect(raws.some((r) => r.t.includes("submitter_email"))).toBe(false);
+  });
+
+  it("flags postings older than the 6-month window and keeps them out of aggregates", async () => {
+    const [old] = await db.query<any>(`select is_dated from v_postings where company = 'OldCo'`);
+    expect(old.is_dated).toBe(true);
+    const seniorities = await db.query<any>(`select seniority from v_comp_by_seniority`);
+    expect(seniorities.map((s) => s.seniority)).not.toContain("senior"); // OldCo was the only senior posting
+  });
+
+  it("re-polling is idempotent and closes listings that disappear", async () => {
+    const again = await ingestDesignEngineer(db, html);
+    expect(again).toMatchObject({ created: 0, closed: 0 });
+    // Rebuild the page without Tembo and poll again.
+    const { parseFlightPayload } = await import("../src/sources/designengineer.js");
+    const rows = parseFlightPayload(html).filter((p) => p.company !== "Tembo").map((p) => p.raw);
+    const page = `<script>self.__next_f.push([1,${JSON.stringify(JSON.stringify({ posts: rows }))}])</script>`;
+    const r = await ingestDesignEngineer(db, page);
+    expect(r).toMatchObject({ seen: 6, created: 0, closed: 1 });
+    const [tembo] = await db.query<any>(`select is_active, closed_at from postings p join companies c on c.id = p.company_id where c.name = 'Tembo'`);
+    expect(tembo.is_active).toBe(false);
+    expect(tembo.closed_at).not.toBeNull();
+    // It comes back if relisted.
+    await ingestDesignEngineer(db, html);
+    const [back] = await db.query<any>(`select is_active from postings p join companies c on c.id = p.company_id where c.name = 'Tembo'`);
+    expect(back.is_active).toBe(true);
+  });
+
+  it("saves an extraction and feeds the skill views", async () => {
+    const idx = await loadSkillIndex(db);
+    const [hot] = await db.query<{ id: number }>(`select id from postings where apply_url like '%hotplate%'`);
+    await saveExtraction(db, Number(hot!.id), {
+      role_family: "design_engineer", seniority: "senior", years_experience_min: 5, years_experience_max: null,
+      focus_area: "product_ui", design_system_work: true, portfolio_required: true, ai_product: false, b2b_or_b2c: "b2c",
+      workplace_type: "onsite", salary: null, equity_mentioned: true,
+      skills: [
+        { term: "React", requirement: "required", evidence: "Ship polished React" },
+        { term: "TypeScript", requirement: "required", evidence: "React and TypeScript UI" },
+        { term: "design systems", requirement: "required", evidence: "Own our design system" },
+        { term: "Figma", requirement: "mentioned", evidence: "in Figma and code" },
+        { term: "Framer Motion", requirement: "preferred", evidence: "Framer Motion, WebGL" },
+        { term: "WebGL", requirement: "preferred", evidence: "Framer Motion, WebGL" },
+        { term: "pop-up kitchens", requirement: "mentioned", evidence: "pop-up chefs" },
+      ],
+    }, idx, "test");
+    const demand = await db.query<any>(`select skill, required_in, pct_of_postings from v_skill_demand order by skill`);
+    expect(demand.map((d) => d.skill)).toEqual(["design-systems", "figma", "framer-motion", "react", "typescript", "webgl"]);
+    expect(Number(demand.find((d) => d.skill === "react").pct_of_postings)).toBe(100);
+    const [unmapped] = await db.query<any>(`select term from unmapped_skills`);
+    expect(unmapped.term).toBe("pop-up kitchens");
+    const [p] = await db.query<any>(`select seniority, required_skills from v_postings where company = 'Hotplate'`);
+    expect(p.seniority).toBe("senior"); // was 'unknown' from the title, filled by extraction
+    expect(p.required_skills).toEqual(["design-systems", "react", "typescript"]);
+  });
+});
