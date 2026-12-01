@@ -11,7 +11,8 @@
     "backfill:wayback": "tsx src/pipeline/backfill-wayback.ts",
     "poll": "npm run ingest && npm run extract",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "report": "tsx src/pipeline/report.ts"
   },
   "engines": {
     "node": ">=20"

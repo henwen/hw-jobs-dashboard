@@ -5,7 +5,7 @@ on:
       step:
         description: What to run
         type: choice
-        options: [poll, migrate, backfill-wayback, extract-only]
+        options: [poll, migrate, backfill-wayback, extract-only, report]
         default: poll
   # Scheduled polling is OFF until Wes approves it. To turn on (every 6 hours), uncomment:
   # schedule:
@@ -37,5 +37,8 @@ jobs:
         if: ${{ inputs.step == 'backfill-wayback' }}
         run: npm run backfill:wayback
       - name: Extract skills with Claude
-        if: ${{ github.event_name == 'schedule' || inputs.step != 'migrate' }}
+        if: ${{ github.event_name == 'schedule' || (inputs.step != 'migrate' && inputs.step != 'report') }}
         run: npm run extract
+      - name: Summary report
+        if: ${{ always() && inputs.step != 'migrate' }}
+        run: npm run report
