@@ -7,7 +7,7 @@ on:
         type: choice
         options: [poll, migrate, backfill-wayback, extract-only, report]
         default: poll
-  # Every 6 hours (00:17, 06:17, 12:17, 18:17 UTC). Comment out to pause.
+  # Every 6 hours (00:17, 06:17, 12:17, 18:17 UTC; GitHub may delay a few minutes). Comment out to pause.
   schedule:
     - cron: "17 */6 * * *"
 permissions:
