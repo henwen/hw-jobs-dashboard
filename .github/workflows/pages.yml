@@ -7,6 +7,11 @@ on:
     branches: [main]
     paths: ["web/**", "src/export/**", "src/pipeline/export.ts", ".github/workflows/pages.yml"]
   workflow_dispatch:
+    inputs:
+      print_snapshot:
+        description: Print the snapshot (gzip+base64) to the log for local dashboard development
+        type: boolean
+        default: false
 permissions:
   contents: read
   pages: write
@@ -27,6 +32,9 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: npm run export
+      - name: Print snapshot for local development
+        if: ${{ inputs.print_snapshot }}
+        run: echo "SNAPSHOT_B64 $(gzip -9c web/public/data/snapshot.json | base64 -w0)"
       - name: Build dashboard
         working-directory: web
         run: npm ci && npm run build
