@@ -143,3 +143,30 @@ describe("non-software titles", () => {
     expect(after.role_family).toBe("other");
   });
 });
+
+describe("digital vs. physical roles", () => {
+  it("title cues classify without a model call; physical postings leave every view and the snapshot", async () => {
+    const { domainFromTitle } = await import("../src/extract/domain.js");
+    expect(domainFromTitle("Mechanical Design Engineer")).toBe("physical");
+    expect(domainFromTitle("Senior UX Engineer")).toBe("digital");
+    expect(domainFromTitle("Design Engineer")).toBeNull(); // needs the description
+    expect(domainFromTitle("RTL Design Engineer, Networking")).toBe("physical");
+    expect(domainFromTitle("SME Task Creator – Designers, Creative Producers & Prototypers")).toBe("unrelated");
+
+    const { upsertBoardPost, sourceId } = await import("../src/pipeline/store.js");
+    const src = await sourceId(db, "designengineer.io");
+    await upsertBoardPost(db, src, {
+      sourceListingId: "uk-1", company: "Bristol Fabrication Ltd", companyDomain: "bfab.example", title: "Design Engineer",
+      url: "https://bfab.example/jobs/1", location: "Bristol", salaryLow: 40000, salaryHigh: 50000, salaryText: null,
+      equity: null, postedAt: new Date().toISOString(), raw: {},
+    }, { seenAt: new Date() });
+    const [p] = await db.query<any>(`select id, role_family from postings where title_raw = 'Design Engineer' and apply_url like '%bfab%'`);
+    expect(p.role_family).toBe("design_engineer");
+    // What the classifier writes for a SolidWorks job:
+    await db.query(`update postings set work_domain = 'physical', role_family = 'other' where id = $1`, [p.id]);
+    const inView = await db.query<any>(`select 1 from v_recent_postings where id = $1`, [p.id]);
+    expect(inView).toHaveLength(0);
+    const { buildSnapshot } = await import("../src/export/snapshot.js");
+    expect((await buildSnapshot(db)).postings.some((x) => x.id === Number(p.id))).toBe(false);
+  });
+});

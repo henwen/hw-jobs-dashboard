@@ -2,7 +2,7 @@ export type RoleFamily = "design_engineer" | "ux_engineer" | "design_technologis
 export type Seniority = "intern" | "junior" | "mid" | "senior" | "staff" | "principal" | "lead" | "founding" | "manager" | "director" | "unknown";
 
 /** Hardware / physical engineering titles that share the words "design engineer" but aren't software design roles. */
-export const NON_SOFTWARE_TITLE = /\b(mechanical|electrical|hardware|civil|structural|aerospace|cnc|pcb|analog|asic|silicon|chip|rf|hvac|piping|battery|motor|power generation|manufacturing|mechatronics|optical|thermal)\b/i;
+export const NON_SOFTWARE_TITLE = /\b(mechanical|electrical|hardware|civil|structural|aerospace|cnc|pcb|analog|asic|silicon|chip|rf|hvac|piping|battery|motor|power generation|manufacturing|mechatronics|optical|thermal|physical design|rtl|fpga|vlsi)\b/i;
 
 export function roleFamilyFromTitle(title: string): RoleFamily {
   const t = title.toLowerCase();

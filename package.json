@@ -9,13 +9,14 @@
     "ingest": "tsx src/pipeline/ingest.ts",
     "extract": "tsx src/pipeline/extract.ts",
     "backfill:wayback": "tsx src/pipeline/backfill-wayback.ts",
-    "poll": "npm run ingest && npm run ingest:companies && npm run ingest:apis && npm run extract",
+    "poll": "npm run ingest && npm run ingest:companies && npm run ingest:apis && npm run classify && npm run extract",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "report": "tsx src/pipeline/report.ts",
     "ingest:companies": "tsx src/pipeline/ingest-companies.ts",
     "ingest:apis": "tsx src/pipeline/ingest-apis.ts",
-    "export": "tsx src/pipeline/export.ts"
+    "export": "tsx src/pipeline/export.ts",
+    "classify": "tsx src/pipeline/classify-domain.ts"
   },
   "engines": {
     "node": ">=20"

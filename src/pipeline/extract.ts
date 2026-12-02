@@ -11,7 +11,7 @@ const RANK = { required: 3, preferred: 2, mentioned: 1 } as const;
 export async function saveExtraction(db: Db, postingId: number, x: Extraction, idx: Map<string, number>, model = EXTRACT_MODEL) {
   await db.query(
     `update postings set
-       role_family = case when role_family = 'other' and title_raw !~* $13 then $2::role_family else role_family end,
+       role_family = case when role_family = 'other' and title_raw !~* $13 and coalesce(work_domain, '') not in ('physical', 'unrelated') then $2::role_family else role_family end,
        seniority   = case when seniority = 'unknown' then $3::seniority_level else seniority end,
        years_experience_min = $4, years_experience_max = $5, focus_area = $6, design_system_work = $7,
        portfolio_required = $8, ai_product = $9, b2b_or_b2c = $10,
@@ -58,6 +58,7 @@ export async function runExtraction(db: Db, limit = LIMIT) {
      where p.description_text is not null and length(p.description_text) > 200
        and (p.extracted_at is null or p.extraction_version < $1)
        and p.last_seen_at >= analysis_window_start()
+       and coalesce(p.work_domain, '') not in ('physical', 'unrelated') -- not worth paying to extract
      order by coalesce(p.posted_at, p.first_seen_at) desc
      limit $2`, [EXTRACTION_VERSION, limit]);
   let ok = 0, failed = 0;

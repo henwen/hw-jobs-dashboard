@@ -44,6 +44,11 @@ jobs:
       - name: Backfill from Wayback Machine (last 6 months)
         if: ${{ inputs.step == 'backfill-wayback' }}
         run: npm run backfill:wayback
+      - name: Sort digital vs. physical engineering roles
+        if: ${{ github.event_name == 'schedule' || (inputs.step != 'migrate' && inputs.step != 'report') }}
+        env:
+          CLASSIFY_MODEL: ${{ vars.CLASSIFY_MODEL }}
+        run: npm run classify
       - name: Extract skills with Claude
         if: ${{ github.event_name == 'schedule' || (inputs.step != 'migrate' && inputs.step != 'report') }}
         run: npm run extract
