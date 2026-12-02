@@ -5,6 +5,7 @@ import {
   headline, payByPlace, payBySeniority, payText, placeText, ROLE_LABEL, SENIORITY_LABEL, SENIORITY_ORDER, seniorityMix,
   skillDemand, skillPremium, skillTrend, timeAgo, workSignals, topPlaces, weeklyVolume, windowMonths, workplaceSplit, type Filters,
 } from "./data";
+import { REMOTE_FROM_LABEL, type RemoteFrom } from "./regions";
 import { Columns, Dumbbell, HBars, Lines, RangePlot, SegmentedBar, TipProvider } from "./charts";
 
 const SERIES = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)"];
@@ -37,6 +38,7 @@ function readFilters(): Filters {
     role: q.get("role") ?? DEFAULT_FILTERS.role,
     seniority: q.get("level") ?? DEFAULT_FILTERS.seniority,
     workplace: (q.get("where") as Filters["workplace"]) ?? DEFAULT_FILTERS.workplace,
+    remoteFrom: (q.get("from") as RemoteFrom) ?? DEFAULT_FILTERS.remoteFrom,
     openOnly: q.get("open") === "1",
   };
 }
@@ -50,6 +52,7 @@ function Dashboard({ snap }: { snap: Snapshot }) {
     if (f.role !== DEFAULT_FILTERS.role) q.set("role", f.role);
     if (f.seniority !== "all") q.set("level", f.seniority);
     if (f.workplace !== "all") q.set("where", f.workplace);
+    if (f.remoteFrom !== "any") q.set("from", f.remoteFrom);
     if (f.openOnly) q.set("open", "1");
     history.replaceState(null, "", q.size ? `#${q}` : location.pathname);
   }, [f]);
@@ -99,11 +102,22 @@ function Dashboard({ snap }: { snap: Snapshot }) {
           </select>
         </label>
         <label className="field">Workplace
-          <select value={f.workplace} onChange={(e) => set({ workplace: e.target.value as Filters["workplace"] })}>
+          <select value={f.workplace} onChange={(e) => {
+            const workplace = e.target.value as Filters["workplace"];
+            set(workplace === "hybrid" || workplace === "onsite" ? { workplace, remoteFrom: "any" } : { workplace });
+          }}>
             <option value="all">Anywhere</option>
             <option value="remote">Remote</option>
             <option value="hybrid">Hybrid</option>
             <option value="onsite">On-site</option>
+          </select>
+        </label>
+        <label className="field">Remote from
+          <select value={f.remoteFrom} onChange={(e) => {
+            const remoteFrom = e.target.value as RemoteFrom;
+            set(remoteFrom === "any" ? { remoteFrom } : { remoteFrom, workplace: "all" });
+          }}>
+            {(Object.keys(REMOTE_FROM_LABEL) as RemoteFrom[]).map((k) => <option key={k} value={k}>{REMOTE_FROM_LABEL[k]}</option>)}
           </select>
         </label>
         <label className="check"><input type="checkbox" checked={f.openOnly} onChange={(e) => set({ openOnly: e.target.checked })} />Open now</label>

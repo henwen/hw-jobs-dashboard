@@ -1,4 +1,5 @@
 import type { Posting, Snapshot } from "./types";
+import { matchesRemoteFrom, reachLabel, type RemoteFrom } from "./regions";
 
 export const ROLE_LABEL: Record<string, string> = {
   design_engineer: "Design engineer",
@@ -30,9 +31,10 @@ export interface Filters {
   role: string; // "design" | "all" | a role key
   seniority: string; // "all" | a seniority key
   workplace: "all" | Workplace;
+  remoteFrom: RemoteFrom;
   openOnly: boolean;
 }
-export const DEFAULT_FILTERS: Filters = { role: "design", seniority: "all", workplace: "all", openOnly: false };
+export const DEFAULT_FILTERS: Filters = { role: "design", seniority: "all", workplace: "all", remoteFrom: "any", openOnly: false };
 
 /** One workplace per posting: remote if any location allows it, else hybrid, else on-site. */
 export function workplaceOf(p: Posting): Workplace {
@@ -49,6 +51,7 @@ export function applyFilters(ps: Posting[], f: Filters): Posting[] {
     (f.role === "all" || (f.role === "design" ? DESIGN_ROLES.has(p.role) : p.role === f.role)) &&
     (f.seniority === "all" || p.seniority === f.seniority) &&
     (f.workplace === "all" || workplaceOf(p) === f.workplace) &&
+    matchesRemoteFrom(p, f.remoteFrom) &&
     (!f.openOnly || p.active));
 }
 
@@ -184,7 +187,9 @@ export function normMetro(m: string | null): string | null {
 export function topPlaces(ps: Posting[], limit = 10) {
   const m = new Map<string, number>();
   for (const p of ps) {
-    const places = new Set(p.locations.map((l) => (l.workplace === "remote" ? `Remote${l.scope ? ` (${l.scope})` : ""}` : normMetro(l.metro) ?? l.country)).filter((x): x is string => !!x));
+    const places = new Set(p.locations.filter((l) => l.workplace !== "remote").map((l) => normMetro(l.metro) ?? l.country).filter((x): x is string => !!x));
+    const remote = reachLabel(p);
+    if (remote) places.add(remote);
     for (const pl of places) m.set(pl, (m.get(pl) ?? 0) + 1);
   }
   return [...m].map(([label, n]) => ({ label, n })).sort((a, b) => b.n - a.n).slice(0, limit);
