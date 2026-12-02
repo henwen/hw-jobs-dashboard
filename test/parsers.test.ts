@@ -77,6 +77,8 @@ describe("titles", () => {
     ["Senior UX Engineer", "ux_engineer", "senior"],
     ["Creative Developer", "creative_developer", "unknown"],
     ["Staff Frontend Engineer, Design Systems", "frontend_engineer", "staff"],
+    ["Mechanical Design Engineer, Battery Pack", "other", "unknown"],
+    ["Senior Hardware Design Engineer", "other", "senior"],
   ])("%s", (t, fam, sen) => {
     expect(roleFamilyFromTitle(t)).toBe(fam);
     expect(seniorityFromTitle(t)).toBe(sen);

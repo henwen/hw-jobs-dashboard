@@ -1,6 +1,7 @@
 import { createPgDb, type Db } from "../lib/db.js";
 import { EXTRACT_MODEL, EXTRACTION_VERSION, extractPosting, type Extraction } from "../extract/llm.js";
 import { loadSkillIndex, matchSkill, normTerm } from "../extract/skills.js";
+import { NON_SOFTWARE_TITLE } from "../extract/title.js";
 import { addLocations, upsertComp } from "./store.js";
 
 const LIMIT = Number(process.env.EXTRACT_LIMIT || 100);
@@ -10,14 +11,14 @@ const RANK = { required: 3, preferred: 2, mentioned: 1 } as const;
 export async function saveExtraction(db: Db, postingId: number, x: Extraction, idx: Map<string, number>, model = EXTRACT_MODEL) {
   await db.query(
     `update postings set
-       role_family = case when role_family = 'other' then $2::role_family else role_family end,
+       role_family = case when role_family = 'other' and title_raw !~* $13 then $2::role_family else role_family end,
        seniority   = case when seniority = 'unknown' then $3::seniority_level else seniority end,
        years_experience_min = $4, years_experience_max = $5, focus_area = $6, design_system_work = $7,
        portfolio_required = $8, ai_product = $9, b2b_or_b2c = $10,
        extraction_model = $11, extraction_version = $12, extracted_at = now()
      where id = $1`,
     [postingId, x.role_family, x.seniority, x.years_experience_min, x.years_experience_max, x.focus_area,
-     x.design_system_work, x.portfolio_required, x.ai_product, x.b2b_or_b2c, model, EXTRACTION_VERSION],
+     x.design_system_work, x.portfolio_required, x.ai_product, x.b2b_or_b2c, model, EXTRACTION_VERSION, NON_SOFTWARE_TITLE.source.replaceAll("\\b", "\\y")],
   );
   await db.query(`delete from posting_skills where posting_id = $1`, [postingId]);
   const best = new Map<number, { requirement: keyof typeof RANK; evidence: string }>();

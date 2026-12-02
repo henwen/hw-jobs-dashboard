@@ -80,3 +80,15 @@ Write `src/sources/<name>.ts` that returns `BoardPost[]`, add a row to `sources`
 ## Development
 
 `npm test` runs parser unit tests and an end-to-end pipeline test against an in-memory Postgres (PGlite) with the real migrations. No network is used.
+
+## Dashboard
+
+A static dashboard lives in `web/` (Vite + React, hand-built SVG charts) and is published to GitHub Pages at
+https://henwen.github.io/hw-jobs-dashboard/.
+
+- `npm run export` writes `web/public/data/snapshot.json`: every posting listed in the last 6 months (the project rule), with pay,
+  locations and skills. No descriptions or raw listings are exported, and Supabase stays private (RLS on, no public key).
+- `.github/workflows/pages.yml` exports, builds and deploys after every "Poll job boards" run, on pushes to `web/`, or by hand.
+- Local development: put a snapshot in `web/public/data/` (run `npm run export` with `DATABASE_URL`, or dispatch the Deploy
+  dashboard workflow with "print snapshot" ticked), then `cd web && npm install && npm run dev`.
+- Filters are kept in the URL hash, so a filtered view can be shared (e.g. `#level=senior&where=remote`).

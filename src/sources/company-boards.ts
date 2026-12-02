@@ -1,3 +1,4 @@
+import { NON_SOFTWARE_TITLE } from "../extract/title.js";
 import type { Db } from "../lib/db.js";
 import { fetchText, storeRaw } from "../lib/http.js";
 import { ashbyJobToEnriched, type AshbyJob } from "../enrich/ashby.js";
@@ -41,7 +42,7 @@ export const COMPANY_BOARDS: CompanyBoard[] = [
 /** Roles in scope: design/UX engineering and the front-end / prototyping roles around it. */
 export const ROLE_FILTER = /design[\s-]*eng|ux[\s-]*eng|\bui[\s/]*(?:\/\s*ux)?[\s-]*eng|design technolog|creative (?:developer|technolog|engineer|coder)|prototyp|front[\s-]?end|design[\s-]*systems?\b.*eng|web (?:developer|engineer)|motion (?:engineer|developer)/i;
 const EXCLUDE = /\b(back[\s-]?end|recruit|sales|account|intern\b)/i;
-export const inScope = (title: string) => ROLE_FILTER.test(title) && !EXCLUDE.test(title);
+export const inScope = (title: string) => ROLE_FILTER.test(title) && !EXCLUDE.test(title) && !NON_SOFTWARE_TITLE.test(title);
 
 export interface CompanyPost { post: BoardPost; enriched: EnrichedJob | null }
 

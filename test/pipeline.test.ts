@@ -122,3 +122,24 @@ describe("dashboard snapshot", () => {
     expect(JSON.stringify(snap)).not.toContain("submitter_email");
   });
 });
+
+describe("non-software titles", () => {
+  it("LLM extraction can't promote a hardware design engineer into a design role", async () => {
+    const { upsertBoardPost, sourceId } = await import("../src/pipeline/store.js");
+    const src = await sourceId(db, "designengineer.io");
+    await upsertBoardPost(db, src, {
+      sourceListingId: "hw-1", company: "Volt", companyDomain: "volt.example", title: "Mechanical Design Engineer",
+      url: "https://volt.example/jobs/1", location: "SF", salaryLow: null, salaryHigh: null, salaryText: null,
+      equity: null, postedAt: new Date().toISOString(), raw: {},
+    }, { seenAt: new Date() });
+    const [p] = await db.query<any>(`select id, role_family from postings where title_raw = 'Mechanical Design Engineer'`);
+    expect(p.role_family).toBe("other");
+    const idx = await loadSkillIndex(db);
+    await saveExtraction(db, Number(p.id), {
+      role_family: "design_engineer", seniority: "mid", years_experience_min: null, years_experience_max: null, focus_area: "unknown",
+      design_system_work: false, portfolio_required: false, ai_product: false, b2b_or_b2c: "unknown", skills: [],
+    } as any, idx);
+    const [after] = await db.query<any>(`select role_family from postings where id = $1`, [p.id]);
+    expect(after.role_family).toBe("other");
+  });
+});
