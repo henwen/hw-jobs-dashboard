@@ -35,6 +35,14 @@ try {
     select c.name as company, p.title_raw as title, p.ats, p.apply_url
     from postings p join companies c on c.id = p.company_id
     where p.last_seen_at >= analysis_window_start() and (p.description_text is null or length(p.description_text) <= 200)`));
+  table("Excluded as physical engineering or unrelated", await db.query(`
+    select c.name as company, p.title_raw as title, p.work_domain, p.work_domain_reason as reason
+    from postings p join companies c on c.id = p.company_id
+    where p.last_seen_at >= analysis_window_start() and p.work_domain in ('physical', 'unrelated') order by 3, 1`));
+  table("Not sure if digital (kept in analysis)", await db.query(`
+    select c.name as company, p.title_raw as title, p.work_domain_reason as reason, length(p.description_text) as desc_chars, p.apply_url
+    from postings p join companies c on c.id = p.company_id
+    where p.last_seen_at >= analysis_window_start() and p.work_domain = 'unclear' order by 1`));
   const text = out.join("\n");
   console.log(text);
   if (process.env.GITHUB_STEP_SUMMARY) (await import("node:fs")).appendFileSync(process.env.GITHUB_STEP_SUMMARY, text + "\n");
