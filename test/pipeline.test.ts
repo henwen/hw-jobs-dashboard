@@ -106,3 +106,19 @@ describe("ingest → store → views", () => {
     expect(p.required_skills).toEqual(["design-systems", "react", "typescript"]);
   });
 });
+
+describe("dashboard snapshot", () => {
+  it("exports only in-window postings with comp, locations and skills", async () => {
+    const { buildSnapshot } = await import("../src/export/snapshot.js");
+    const snap = await buildSnapshot(db);
+    expect(snap.meta.windowMonths).toBe(6);
+    expect(snap.meta.datedExcluded).toBeGreaterThanOrEqual(1);
+    expect(snap.postings.some((p) => p.company === "Ancient Inc")).toBe(false);
+    const hot = snap.postings.find((p) => p.company === "Hotplate")!;
+    expect(hot).toMatchObject({ role: "design_engineer", salaryMin: 180000, equity: true, active: true });
+    expect(hot.sources).toContain("designengineer.io");
+    expect(Array.isArray(hot.locations)).toBe(true);
+    for (const p of snap.postings) for (const s of p.skills) expect(snap.skills[s.slug]).toBeDefined();
+    expect(JSON.stringify(snap)).not.toContain("submitter_email");
+  });
+});

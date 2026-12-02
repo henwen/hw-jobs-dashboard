@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "report": "tsx src/pipeline/report.ts",
     "ingest:companies": "tsx src/pipeline/ingest-companies.ts",
-    "ingest:apis": "tsx src/pipeline/ingest-apis.ts"
+    "ingest:apis": "tsx src/pipeline/ingest-apis.ts",
+    "export": "tsx src/pipeline/export.ts"
   },
   "engines": {
     "node": ">=20"
