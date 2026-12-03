@@ -22,6 +22,7 @@ designengineer.io ──(1 request per poll)──► parse listings ──► p
    - **Hacker News "Who is hiring?"** via the Algolia HN API: monthly threads for the last 6 months; each top-level comment naming an in-scope role becomes a posting (current month's thread = live, older = history).
    - **Himalayas** (`HIMALAYAS_API_KEY` optional secret raises rate limits) and **Jobicy**: remote jobs searched by role keywords, with structured salary. Their terms ask for source credit and no redistribution to other job boards; we keep their links as the source and the data stays private.
 6. **Backfill** (`npm run backfill:wayback`): rebuild delisted postings from Internet Archive snapshots of the board (last 6 months by default, `BACKFILL_MONTHS` to change).
+7. **Weekly signals** (`npm run signals`, Mondays 05:41 UTC in `.github/workflows/weekly-signals.yml`): what changed in the last 7 days against the 6-month window (new and closed postings, remote and open-to-Spain counts, pay, AI and design-system share, skill shifts, new senior+ roles). Written to `signals/latest.md`, `latest.json` and `weeks/<date>.md` on the `signals` branch, where the weekly research digest reads it.
 
 Precedence for pay: ATS data beats LLM-extracted beats board card. Precedence for post date: the earliest known.
 

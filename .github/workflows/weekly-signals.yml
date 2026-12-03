@@ -1,0 +1,44 @@
+name: Weekly job data signals
+on:
+  workflow_dispatch:
+  # Mondays 05:41 UTC (06:41 Madrid in winter), ahead of the 8 AM research digest. Comment out to pause.
+  schedule:
+    - cron: "41 5 * * 1"
+permissions:
+  contents: write
+concurrency:
+  group: weekly-signals
+  cancel-in-progress: false
+jobs:
+  signals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Build this week's signals from Supabase (last 6 months only)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SIGNALS_OUT: ${{ runner.temp }}/signals
+        run: npm run signals
+      # Results live on their own "signals" branch so main's history stays code-only.
+      - name: Commit to the signals branch
+        env:
+          OUT: ${{ runner.temp }}/signals
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin signals >/dev/null; then
+            git fetch --depth 1 origin signals && git switch -C signals FETCH_HEAD
+          else
+            git switch --orphan signals && git rm -rq --cached . 2>/dev/null || true
+            git clean -fdxq
+          fi
+          mkdir -p signals/weeks
+          cp "$OUT/latest.md" "$OUT/latest.json" signals/
+          cp "$OUT"/weeks/*.md signals/weeks/
+          git add signals
+          git diff --cached --quiet || git commit -qm "Job data signals for week ending $(date -u +%F)"
+          git push origin signals
