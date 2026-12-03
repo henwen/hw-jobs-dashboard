@@ -1,0 +1,272 @@
+{
+  "generatedAt": "2026-12-03T14:24:43.491Z",
+  "weekStart": "2026-11-26T14:24:43.491Z",
+  "weekEnd": "2026-12-03T14:24:43.491Z",
+  "window": {
+    "months": 6,
+    "start": "2026-06-03T14:24:42.688Z",
+    "postings": 205,
+    "active": 130
+  },
+  "week": {
+    "newPostings": 48,
+    "closedPostings": 12,
+    "previousWeekNew": 18,
+    "fourWeekAvgNew": 10.8,
+    "byRole": {
+      "frontend_engineer": 33,
+      "design_technologist": 1,
+      "creative_developer": 2,
+      "ux_engineer": 2,
+      "design_engineer": 10
+    },
+    "bySeniority": {
+      "manager": 6,
+      "staff": 8,
+      "mid": 6,
+      "senior": 13,
+      "unknown": 7,
+      "lead": 4,
+      "junior": 3,
+      "principal": 1
+    },
+    "remote": 45,
+    "openToSpain": 12,
+    "withSalary": 30,
+    "medianSalaryUsd": 178400,
+    "windowMedianSalaryUsd": 197600,
+    "aiShare": 18.8,
+    "windowAiShare": 34.2,
+    "designSystemShare": 43.8,
+    "windowDesignSystemShare": 39.1
+  },
+  "skills": [
+    {
+      "slug": "typescript",
+      "name": "TypeScript",
+      "weekShare": 73,
+      "windowShare": 58,
+      "delta": 15
+    },
+    {
+      "slug": "react",
+      "name": "React",
+      "weekShare": 71,
+      "windowShare": 66,
+      "delta": 5
+    },
+    {
+      "slug": "accessibility",
+      "name": "Accessibility",
+      "weekShare": 50,
+      "windowShare": 32,
+      "delta": 18
+    },
+    {
+      "slug": "communication",
+      "name": "Communication",
+      "weekShare": 50,
+      "windowShare": 39,
+      "delta": 11
+    },
+    {
+      "slug": "cross-functional",
+      "name": "Cross-functional collaboration",
+      "weekShare": 42,
+      "windowShare": 44,
+      "delta": -2
+    },
+    {
+      "slug": "css",
+      "name": "CSS",
+      "weekShare": 40,
+      "windowShare": 27,
+      "delta": 13
+    },
+    {
+      "slug": "performance",
+      "name": "Web performance",
+      "weekShare": 40,
+      "windowShare": 30,
+      "delta": 10
+    },
+    {
+      "slug": "design-systems",
+      "name": "Design systems",
+      "weekShare": 40,
+      "windowShare": 39,
+      "delta": 0
+    },
+    {
+      "slug": "graphql",
+      "name": "GraphQL",
+      "weekShare": 29,
+      "windowShare": 13,
+      "delta": 17
+    },
+    {
+      "slug": "responsive-design",
+      "name": "Responsive design",
+      "weekShare": 29,
+      "windowShare": 18,
+      "delta": 11
+    },
+    {
+      "slug": "javascript",
+      "name": "JavaScript",
+      "weekShare": 29,
+      "windowShare": 22,
+      "delta": 7
+    },
+    {
+      "slug": "prototyping",
+      "name": "Prototyping",
+      "weekShare": 29,
+      "windowShare": 30,
+      "delta": -1
+    },
+    {
+      "slug": "html",
+      "name": "HTML",
+      "weekShare": 27,
+      "windowShare": 16,
+      "delta": 11
+    },
+    {
+      "slug": "mentorship",
+      "name": "Mentorship",
+      "weekShare": 23,
+      "windowShare": 20,
+      "delta": 3
+    },
+    {
+      "slug": "ai-coding-tools",
+      "name": "AI coding tools",
+      "weekShare": 21,
+      "windowShare": 17,
+      "delta": 4
+    }
+  ],
+  "notable": [
+    {
+      "company": "Ashby",
+      "title": "Staff Design Engineer - EU",
+      "seniority": "staff",
+      "url": "https://jobicy.com/jobs/151927-staff-design-engineer-eu",
+      "pay": "$166k–$203k",
+      "remote": "Remote (Croatia, Estonia, Germany, Ireland, Italy, Portugal, Romania, Spain, Sweden, Switzerland); Remote"
+    },
+    {
+      "company": "Tembo",
+      "title": "Design Engineer",
+      "seniority": "senior",
+      "url": "https://www.tembo.io/careers/design-engineer-europe",
+      "pay": "$108k–$151k",
+      "remote": "Remote (Europe); Remote"
+    },
+    {
+      "company": "Social Discovery Ventures",
+      "title": "Senior Frontend Developer",
+      "seniority": "senior",
+      "url": "https://himalayas.app/companies/social-discovery-ventures/jobs/senior-frontend-developer?utm_source=api",
+      "pay": null,
+      "remote": "Remote (Georgia, Serbia, Spain); Remote"
+    },
+    {
+      "company": "Enode",
+      "title": "Senior Design Engineer",
+      "seniority": "senior",
+      "url": "https://jobicy.com/jobs/157958-senior-design-engineer",
+      "pay": null,
+      "remote": "Remote (Europe); Remote"
+    },
+    {
+      "company": "Nuitée",
+      "title": "Lead Front-End Engineer, Whitelabel",
+      "seniority": "lead",
+      "url": "https://himalayas.app/companies/nuitee/jobs/lead-front-end-engineer-whitelabel?utm_source=api",
+      "pay": null,
+      "remote": "Remote (Albania, Andorra, Austria, Belarus, Belgium, Bosnia and Herzegovina, Bulgaria, Croatia, Cyprus, Czechia, Denmark, Estonia, Faroe Islands, Finland, France, Germany, Gibraltar, Greece, Guernsey, Holy See (Vatican City State), Hungary, Iceland, Ireland, Isle of Man, Italy, Jersey, Kosovo, Latvia, Liechtenstein, Lithuania, Luxembourg, Malta, Moldova, Monaco, Montenegro, Netherlands, North Macedonia, Norway, Poland, Portugal, Romania, San Marino, Serbia, Slovakia, Slovenia, Spain, Svalbard and Jan Mayen, Sweden, Switzerland, Ukraine, United Kingdom, Åland Islands); Remote"
+    },
+    {
+      "company": "OpenAI",
+      "title": "Frontend Software Engineer, Dots",
+      "seniority": "staff",
+      "url": "https://jobs.ashbyhq.com/openai/3b34eb10-25b0-4a97-bd6d-05fc90ad4981",
+      "pay": "$347k–$385k",
+      "remote": "Remote"
+    },
+    {
+      "company": "Ashby",
+      "title": "Staff Design Engineer - Americas",
+      "seniority": "staff",
+      "url": "https://jobicy.com/jobs/151644-staff-design-engineer-americas",
+      "pay": "$250k–$295k",
+      "remote": "Remote (USA); Remote"
+    },
+    {
+      "company": "Brex",
+      "title": "Staff Design Engineer, Design Infrastructure",
+      "seniority": "staff",
+      "url": "https://www.brex.com/careers/8966312002?gh_jid=8966312002",
+      "pay": "$240k–$300k",
+      "remote": null
+    },
+    {
+      "company": "Brex",
+      "title": "Staff Design Engineer, Design Infrastructure",
+      "seniority": "staff",
+      "url": "https://www.brex.com/careers/8966308002?gh_jid=8966308002",
+      "pay": "$240k–$300k",
+      "remote": null
+    },
+    {
+      "company": "Brex",
+      "title": "Staff Design Engineer, Design Infrastructure",
+      "seniority": "staff",
+      "url": "https://www.brex.com/careers/8965883002?gh_jid=8965883002",
+      "pay": "$240k–$300k",
+      "remote": null
+    },
+    {
+      "company": "Bit Complete",
+      "title": "Senior Frontend Developer",
+      "seniority": "senior",
+      "url": "https://news.ycombinator.com/item?id=50717033",
+      "pay": "$180k–$250k",
+      "remote": "REMOTE (Canada) and REMOTE (Brazil); Remote"
+    },
+    {
+      "company": "Ashby",
+      "title": "Staff Design Engineer - UK",
+      "seniority": "staff",
+      "url": "https://jobicy.com/jobs/151929-staff-design-engineer-uk",
+      "pay": "$192k–$234k",
+      "remote": "Remote (UK); Remote"
+    },
+    {
+      "company": "hims &#038; hers",
+      "title": "Staff Software Engineer, Frontend",
+      "seniority": "staff",
+      "url": "https://jobicy.com/jobs/158175-staff-software-engineer-frontend",
+      "pay": "$190k–$230k",
+      "remote": "Remote (USA); Remote"
+    },
+    {
+      "company": "Mercor",
+      "title": "3D Creative Technologist - AI Expert",
+      "seniority": "senior",
+      "url": "https://himalayas.app/companies/mercor/jobs/3d-creative-technologist-ai-expert?utm_source=api",
+      "pay": "$166k–$229k",
+      "remote": "Remote (United States); Remote"
+    },
+    {
+      "company": "hims &#038; hers",
+      "title": "Sr. Software Engineer, (Fullstack/Frontend)",
+      "seniority": "senior",
+      "url": "https://jobicy.com/jobs/157866-sr-software-engineer-fullstack-frontend",
+      "pay": "$170k–$190k",
+      "remote": "Remote (USA); Remote"
+    }
+  ]
+}
