@@ -1,167 +1,193 @@
 {
-  "generatedAt": "2026-12-03T14:24:43.491Z",
-  "weekStart": "2026-11-26T14:24:43.491Z",
-  "weekEnd": "2026-12-03T14:24:43.491Z",
+  "generatedAt": "2026-12-07T17:33:37.342Z",
+  "weekStart": "2026-11-30T17:33:37.342Z",
+  "weekEnd": "2026-12-07T17:33:37.342Z",
   "window": {
     "months": 6,
-    "start": "2026-06-03T14:24:42.688Z",
-    "postings": 205,
-    "active": 130
+    "start": "2026-06-07T17:33:36.252Z",
+    "postings": 297,
+    "active": 151
   },
   "week": {
-    "newPostings": 48,
-    "closedPostings": 12,
-    "previousWeekNew": 18,
-    "fourWeekAvgNew": 10.8,
+    "newPostings": 116,
+    "closedPostings": 83,
+    "previousWeekNew": 30,
+    "fourWeekAvgNew": 15.3,
     "byRole": {
-      "frontend_engineer": 33,
+      "design_engineer": 10,
+      "other": 4,
+      "frontend_engineer": 98,
+      "prototyper": 1,
       "design_technologist": 1,
-      "creative_developer": 2,
-      "ux_engineer": 2,
-      "design_engineer": 10
+      "creative_developer": 1,
+      "ux_engineer": 1
     },
     "bySeniority": {
-      "manager": 6,
-      "staff": 8,
-      "mid": 6,
-      "senior": 13,
-      "unknown": 7,
-      "lead": 4,
+      "senior": 54,
+      "mid": 26,
+      "unknown": 13,
       "junior": 3,
-      "principal": 1
+      "staff": 11,
+      "lead": 7,
+      "founding": 1,
+      "manager": 1
     },
-    "remote": 45,
-    "openToSpain": 12,
-    "withSalary": 30,
-    "medianSalaryUsd": 178400,
-    "windowMedianSalaryUsd": 197600,
-    "aiShare": 18.8,
-    "windowAiShare": 34.2,
-    "designSystemShare": 43.8,
-    "windowDesignSystemShare": 39.1
+    "remote": 110,
+    "openToSpain": 13,
+    "withSalary": 37,
+    "medianSalaryUsd": 192000,
+    "windowMedianSalaryUsd": 197050,
+    "aiShare": 14.7,
+    "windowAiShare": 27.2,
+    "designSystemShare": 27.6,
+    "windowDesignSystemShare": 34.1
   },
   "skills": [
     {
       "slug": "typescript",
       "name": "TypeScript",
-      "weekShare": 73,
-      "windowShare": 58,
-      "delta": 15
+      "weekShare": 60,
+      "windowShare": 59,
+      "delta": 2
     },
     {
       "slug": "react",
       "name": "React",
-      "weekShare": 71,
-      "windowShare": 66,
-      "delta": 5
-    },
-    {
-      "slug": "accessibility",
-      "name": "Accessibility",
-      "weekShare": 50,
-      "windowShare": 32,
-      "delta": 18
-    },
-    {
-      "slug": "communication",
-      "name": "Communication",
-      "weekShare": 50,
-      "windowShare": 39,
-      "delta": 11
-    },
-    {
-      "slug": "cross-functional",
-      "name": "Cross-functional collaboration",
-      "weekShare": 42,
-      "windowShare": 44,
-      "delta": -2
-    },
-    {
-      "slug": "css",
-      "name": "CSS",
-      "weekShare": 40,
-      "windowShare": 27,
-      "delta": 13
-    },
-    {
-      "slug": "performance",
-      "name": "Web performance",
-      "weekShare": 40,
-      "windowShare": 30,
-      "delta": 10
-    },
-    {
-      "slug": "design-systems",
-      "name": "Design systems",
-      "weekShare": 40,
-      "windowShare": 39,
-      "delta": 0
-    },
-    {
-      "slug": "graphql",
-      "name": "GraphQL",
-      "weekShare": 29,
-      "windowShare": 13,
-      "delta": 17
-    },
-    {
-      "slug": "responsive-design",
-      "name": "Responsive design",
-      "weekShare": 29,
-      "windowShare": 18,
-      "delta": 11
+      "weekShare": 52,
+      "windowShare": 61,
+      "delta": -9
     },
     {
       "slug": "javascript",
       "name": "JavaScript",
-      "weekShare": 29,
-      "windowShare": 22,
+      "weekShare": 44,
+      "windowShare": 30,
+      "delta": 14
+    },
+    {
+      "slug": "performance",
+      "name": "Web performance",
+      "weekShare": 41,
+      "windowShare": 33,
+      "delta": 8
+    },
+    {
+      "slug": "communication",
+      "name": "Communication",
+      "weekShare": 38,
+      "windowShare": 38,
+      "delta": 0
+    },
+    {
+      "slug": "css",
+      "name": "CSS",
+      "weekShare": 37,
+      "windowShare": 30,
       "delta": 7
     },
     {
-      "slug": "prototyping",
-      "name": "Prototyping",
-      "weekShare": 29,
-      "windowShare": 30,
-      "delta": -1
+      "slug": "accessibility",
+      "name": "Accessibility",
+      "weekShare": 36,
+      "windowShare": 32,
+      "delta": 4
     },
     {
       "slug": "html",
       "name": "HTML",
+      "weekShare": 35,
+      "windowShare": 24,
+      "delta": 12
+    },
+    {
+      "slug": "cross-functional",
+      "name": "Cross-functional collaboration",
+      "weekShare": 32,
+      "windowShare": 40,
+      "delta": -8
+    },
+    {
+      "slug": "responsive-design",
+      "name": "Responsive design",
+      "weekShare": 31,
+      "windowShare": 22,
+      "delta": 9
+    },
+    {
+      "slug": "unit-testing",
+      "name": "Unit testing",
+      "weekShare": 30,
+      "windowShare": 15,
+      "delta": 15
+    },
+    {
+      "slug": "design-systems",
+      "name": "Design systems",
+      "weekShare": 28,
+      "windowShare": 35,
+      "delta": -7
+    },
+    {
+      "slug": "git",
+      "name": "Git",
       "weekShare": 27,
       "windowShare": 16,
-      "delta": 11
+      "delta": 10
     },
     {
       "slug": "mentorship",
       "name": "Mentorship",
-      "weekShare": 23,
-      "windowShare": 20,
+      "weekShare": 25,
+      "windowShare": 22,
       "delta": 3
     },
     {
-      "slug": "ai-coding-tools",
-      "name": "AI coding tools",
-      "weekShare": 21,
-      "windowShare": 17,
-      "delta": 4
+      "slug": "ci-cd",
+      "name": "CI/CD",
+      "weekShare": 24,
+      "windowShare": 14,
+      "delta": 10
     }
   ],
   "notable": [
     {
-      "company": "Ashby",
-      "title": "Staff Design Engineer - EU",
-      "seniority": "staff",
-      "url": "https://jobicy.com/jobs/151927-staff-design-engineer-eu",
-      "pay": "$166k–$203k",
-      "remote": "Remote (Croatia, Estonia, Germany, Ireland, Italy, Portugal, Romania, Spain, Sweden, Switzerland); Remote"
+      "company": "Phantom",
+      "title": "Senior Software Engineer, Frontend",
+      "seniority": "senior",
+      "url": "https://jobicy.com/jobs/152539-senior-software-engineer-frontend",
+      "pay": "$180k–$220k",
+      "remote": "Remote (LATAM, Canada, Europe, USA); Remote"
     },
     {
-      "company": "Tembo",
-      "title": "Design Engineer",
+      "company": "Canonical",
+      "title": "Senior Web Engineer",
       "seniority": "senior",
-      "url": "https://www.tembo.io/careers/design-engineer-europe",
-      "pay": "$108k–$151k",
+      "url": "https://jobicy.com/jobs/150123-senior-web-engineer",
+      "pay": null,
+      "remote": "Remote (EMEA); Remote"
+    },
+    {
+      "company": "Trading 212",
+      "title": "Senior Frontend Engineer",
+      "seniority": "senior",
+      "url": "https://jobicy.com/jobs/167619-senior-frontend-engineer-5",
+      "pay": null,
+      "remote": "Remote (Bulgaria, Germany, Poland, Romania, Spain, UK); Remote"
+    },
+    {
+      "company": "Thrill Labs",
+      "title": "Senior Front End Engineer",
+      "seniority": "senior",
+      "url": "https://jobicy.com/jobs/167457-senior-front-end-engineer",
+      "pay": null,
+      "remote": "Remote (Europe); Remote"
+    },
+    {
+      "company": "Sporty Group",
+      "title": "Frontend Engineering Team Lead - MarTech",
+      "seniority": "lead",
+      "url": "https://jobicy.com/jobs/149869-frontend-engineering-team-lead-martech",
+      "pay": null,
       "remote": "Remote (Europe); Remote"
     },
     {
@@ -173,36 +199,12 @@
       "remote": "Remote (Georgia, Serbia, Spain); Remote"
     },
     {
-      "company": "Enode",
-      "title": "Senior Design Engineer",
-      "seniority": "senior",
-      "url": "https://jobicy.com/jobs/157958-senior-design-engineer",
-      "pay": null,
-      "remote": "Remote (Europe); Remote"
-    },
-    {
-      "company": "Nuitée",
-      "title": "Lead Front-End Engineer, Whitelabel",
-      "seniority": "lead",
-      "url": "https://himalayas.app/companies/nuitee/jobs/lead-front-end-engineer-whitelabel?utm_source=api",
-      "pay": null,
-      "remote": "Remote (Albania, Andorra, Austria, Belarus, Belgium, Bosnia and Herzegovina, Bulgaria, Croatia, Cyprus, Czechia, Denmark, Estonia, Faroe Islands, Finland, France, Germany, Gibraltar, Greece, Guernsey, Holy See (Vatican City State), Hungary, Iceland, Ireland, Isle of Man, Italy, Jersey, Kosovo, Latvia, Liechtenstein, Lithuania, Luxembourg, Malta, Moldova, Monaco, Montenegro, Netherlands, North Macedonia, Norway, Poland, Portugal, Romania, San Marino, Serbia, Slovakia, Slovenia, Spain, Svalbard and Jan Mayen, Sweden, Switzerland, Ukraine, United Kingdom, Åland Islands); Remote"
-    },
-    {
       "company": "OpenAI",
       "title": "Frontend Software Engineer, Dots",
       "seniority": "staff",
       "url": "https://jobs.ashbyhq.com/openai/3b34eb10-25b0-4a97-bd6d-05fc90ad4981",
       "pay": "$347k–$385k",
       "remote": "Remote"
-    },
-    {
-      "company": "Ashby",
-      "title": "Staff Design Engineer - Americas",
-      "seniority": "staff",
-      "url": "https://jobicy.com/jobs/151644-staff-design-engineer-americas",
-      "pay": "$250k–$295k",
-      "remote": "Remote (USA); Remote"
     },
     {
       "company": "Brex",
@@ -229,6 +231,30 @@
       "remote": null
     },
     {
+      "company": "Faire",
+      "title": "Design Engineer, Design Platform",
+      "seniority": "staff",
+      "url": "https://boards.greenhouse.io/faire/jobs/8970110002?gh_jid=8970110002",
+      "pay": "$216k–$297k",
+      "remote": null
+    },
+    {
+      "company": "OpenAI",
+      "title": "Creative Prototyper, Business Marketing",
+      "seniority": "senior",
+      "url": "https://jobs.ashbyhq.com/openai/2f98ffeb-de34-48c5-845b-dacd69827da6",
+      "pay": "$223k–$247k",
+      "remote": "Remote"
+    },
+    {
+      "company": "Tilt Rips",
+      "title": "Senior Frontend Engineer",
+      "seniority": "senior",
+      "url": "https://news.ycombinator.com/item?id=50756745",
+      "pay": "$200k–$260k",
+      "remote": null
+    },
+    {
       "company": "Bit Complete",
       "title": "Senior Frontend Developer",
       "seniority": "senior",
@@ -237,35 +263,11 @@
       "remote": "REMOTE (Canada) and REMOTE (Brazil); Remote"
     },
     {
-      "company": "Ashby",
-      "title": "Staff Design Engineer - UK",
-      "seniority": "staff",
-      "url": "https://jobicy.com/jobs/151929-staff-design-engineer-uk",
-      "pay": "$192k–$234k",
-      "remote": "Remote (UK); Remote"
-    },
-    {
       "company": "hims &#038; hers",
       "title": "Staff Software Engineer, Frontend",
       "seniority": "staff",
       "url": "https://jobicy.com/jobs/158175-staff-software-engineer-frontend",
       "pay": "$190k–$230k",
-      "remote": "Remote (USA); Remote"
-    },
-    {
-      "company": "Mercor",
-      "title": "3D Creative Technologist - AI Expert",
-      "seniority": "senior",
-      "url": "https://himalayas.app/companies/mercor/jobs/3d-creative-technologist-ai-expert?utm_source=api",
-      "pay": "$166k–$229k",
-      "remote": "Remote (United States); Remote"
-    },
-    {
-      "company": "hims &#038; hers",
-      "title": "Sr. Software Engineer, (Fullstack/Frontend)",
-      "seniority": "senior",
-      "url": "https://jobicy.com/jobs/157866-sr-software-engineer-fullstack-frontend",
-      "pay": "$170k–$190k",
       "remote": "Remote (USA); Remote"
     }
   ]
