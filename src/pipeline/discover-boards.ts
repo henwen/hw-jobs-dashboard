@@ -38,6 +38,8 @@ export async function runDiscovery(db: Db, limit = Number(process.env.DISCOVERY_
     } else {
       none++;
       console.warn(`workday seed not found: ${w.name}: ${errors.slice(0, 3).join("; ")}`);
+      // Rate-limited (429) isn't an answer: try again next run instead of waiting 30 days.
+      if (errors.some((e) => e.includes("HTTP 429"))) continue;
     }
     await db.query(`insert into board_discovery (company_key, name, domain, result) values ($1,$2,$3,$4)
                     on conflict (company_key) do update set checked_at = now(), result = excluded.result`,
