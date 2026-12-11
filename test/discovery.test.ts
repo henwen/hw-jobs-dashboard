@@ -31,6 +31,14 @@ describe("board discovery", () => {
       .map((f) => `${f.ats}:${f.org}`)).toEqual(["workday:humana", "ashby:coder", "greenhouse:teamsnap", "lever:matcha"]);
   });
 
+  it("ignores boards on a careers page that belong to someone else", async () => {
+    const { slugMatchesCompany } = await import("../src/sources/discovery.js");
+    expect(slugMatchesCompany("maintainx", "Autodesk", "autodesk.com")).toBe(false);
+    expect(slugMatchesCompany("siei", "Sony Interactive Entertainment", "sonyinteractive.com")).toBe(true);
+    expect(slugMatchesCompany("Zillow_Group_External".split("_")[0]!, "Zillow", "zillow.com")).toBe(true);
+    expect(slugMatchesCompany("teamsnap", "TeamSnap", null)).toBe(true);
+  });
+
   it("finds boards from a posting link, a slug guess, or the careers page", async () => {
     expect(await discoverBoard({ name: "Whatever", domain: null, applyUrls: ["https://jobs.ashbyhq.com/coder/123"] })).toMatchObject({ ats: "ashby", org: "coder", via: "apply_url" });
     expect(await discoverBoard({ name: "TeamSnap", domain: null, applyUrls: [] })).toMatchObject({ ats: "greenhouse", org: "teamsnap", via: "slug_probe" });

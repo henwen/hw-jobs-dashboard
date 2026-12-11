@@ -34,6 +34,15 @@ async function hasJobs(ats: "ashby" | "greenhouse" | "lever", org: string): Prom
   } catch { return false; }
 }
 
+/** Does a board slug plausibly belong to this company? Careers pages also link to customers' and partners' boards. */
+export function slugMatchesCompany(org: string, name: string, domain: string | null): boolean {
+  const o = org.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const words = name.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w.length >= 3 && !/^(inc|llc|the|group|company|technologies)$/.test(w));
+  const stems = [...words, name.toLowerCase().replace(/[^a-z0-9]/g, ""), domain?.split(".")[0]?.replace(/[^a-z0-9]/g, "") ?? ""].filter((w) => w.length >= 3);
+  const initials = name.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).map((w) => w[0]).join("");
+  return stems.some((w) => o.includes(w) || w.includes(o)) || (initials.length >= 2 && o.startsWith(initials));
+}
+
 /** ATS links in a careers page. */
 export function boardsInHtml(html: string): Found[] {
   const out: Found[] = [];
@@ -63,6 +72,7 @@ export async function discoverBoard(c: Candidate): Promise<Found | null> {
       const r = await fetchText(url, {}, 0).catch(() => null);
       if (!r || r.status !== 200) continue;
       for (const f of boardsInHtml(r.body)) {
+        if (!slugMatchesCompany(f.org, c.name, domain)) continue;
         if (f.ats === "workday") {
           const ok = await searchWorkday({ host: f.workday!.host, tenant: f.org, site: f.workday!.site }, ["engineer"]).then(() => true, () => false);
           if (ok) return f;
@@ -93,6 +103,33 @@ export async function discoveryCandidates(db: Db, known: CompanyBoard[], limit: 
  * Large companies that hire design/UX engineers through Workday or their own career sites. Discovery checks each
  * one's careers page for a board it can poll; companies on fully custom sites (Google, Apple, Meta, Amazon) won't be found.
  */
+/**
+ * Workday career sites for large companies whose own careers pages are rendered by script, so discovery can't read
+ * their links. Unverified when added: each one is checked with a live search before it's polled, and dropped if it fails.
+ */
+export const SEED_WORKDAY: { name: string; domain: string; host: string; site: string }[] = [
+  ["Zillow", "zillow.com", "zillow.wd5", "Zillow_Group_External"],
+  ["Leidos", "leidos.com", "leidos.wd5", "external"],
+  ["Humana", "humana.com", "humana.wd5", "Humana_External_Career_Site"],
+  ["Adobe", "adobe.com", "adobe.wd5", "external_experienced"],
+  ["Salesforce", "salesforce.com", "salesforce.wd12", "External_Career_Site"],
+  ["NVIDIA", "nvidia.com", "nvidia.wd5", "NVIDIAExternalCareerSite"],
+  ["Workday", "workday.com", "workday.wd5", "Workday"],
+  ["PayPal", "paypal.com", "paypal.wd1", "jobs"],
+  ["Capital One", "capitalone.com", "capitalone.wd12", "Capital_One"],
+  ["Target", "target.com", "target.wd5", "targetcareers"],
+  ["Walmart", "walmart.com", "walmart.wd5", "WalmartExternal"],
+  ["Disney", "disney.com", "disney.wd5", "disneycareer"],
+  ["Mastercard", "mastercard.com", "mastercard.wd1", "CorporateCareers"],
+  ["T-Mobile", "t-mobile.com", "tmobile.wd1", "External"],
+  ["Intel", "intel.com", "intel.wd1", "External"],
+  ["Dell Technologies", "dell.com", "dell.wd1", "External"],
+  ["HP", "hp.com", "hp.wd5", "ExternalCareerSite"],
+  ["Cisco", "cisco.com", "cisco.wd5", "Cisco_Careers"],
+  ["Accenture", "accenture.com", "accenture.wd103", "AccentureCareers"],
+  ["Electronic Arts", "ea.com", "ea.wd1", "EA_Careers"],
+].map(([name, domain, host, site]) => ({ name: name!, domain: domain!, host: `${host}.myworkdayjobs.com`, site: site! }));
+
 export const SEED_COMPANIES: { name: string; domain: string }[] = [
   ["Zillow", "zillow.com"], ["Humana", "humana.com"], ["Shutterfly", "shutterfly.com"], ["Leidos", "leidos.com"],
   ["Adobe", "adobe.com"], ["Salesforce", "salesforce.com"], ["NVIDIA", "nvidia.com"], ["Workday", "workday.com"],
