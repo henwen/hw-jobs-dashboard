@@ -76,3 +76,23 @@ describe("API sources → database", () => {
     expect(bad.error).toBe("HTTP 503");
   });
 });
+
+describe("recent-only sources (Himalayas, Jobicy)", () => {
+  it("don't close a job that drops out of their results; close it after 30 days unseen", async () => {
+    const { testDb } = await import("./pglite-db.js");
+    const { upsertBoardPost, sourceId, closeStale } = await import("../src/pipeline/store.js");
+    const db = await testDb();
+    const src = await sourceId(db, "himalayas");
+    const mk = (id: string, seenAt: Date) => upsertBoardPost(db, src, {
+      sourceListingId: id, company: `Co ${id}`, companyDomain: null, title: "Senior Frontend Engineer",
+      url: `https://co${id}.example/jobs/1`, location: "Remote", salaryLow: null, salaryHigh: null, salaryText: null,
+      equity: null, postedAt: null, raw: {},
+    } as any, { seenAt });
+    const old = new Date(Date.now() - 40 * 86_400_000);
+    await mk("recent", new Date(Date.now() - 5 * 86_400_000));
+    await mk("old", old);
+    expect(await closeStale(db)).toBe(1);
+    const rows = await db.query<any>(`select c.name, p.is_active from postings p join companies c on c.id = p.company_id order by 1`);
+    expect(rows).toEqual([{ name: "Co old", is_active: false }, { name: "Co recent", is_active: true }]);
+  });
+});

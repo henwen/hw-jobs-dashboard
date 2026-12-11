@@ -2,7 +2,7 @@ import { createPgDb, type Db } from "../lib/db.js";
 import { fetchHnPosts } from "../sources/hn.js";
 import { fetchHimalayas, fetchJobicy } from "../sources/remote-apis.js";
 import type { CompanyPost } from "../sources/company-boards.js";
-import { applyEnrichment, finishRun, markClosed, sourceId, startRun, upsertBoardPost } from "./store.js";
+import { applyEnrichment, closeStale, finishRun, markClosed, sourceId, startRun, upsertBoardPost } from "./store.js";
 
 type Item = CompanyPost & { seenAt?: Date; historical?: boolean };
 
@@ -36,9 +36,10 @@ export async function ingestApis(db: Db) {
     await ingestBatch(db, "hn-whoishiring", async () =>
       (await fetchHnPosts(db, since)).map((p) => (p.isCurrentThread ? p : { ...p, seenAt: new Date(p.createdAt), historical: true })),
       { closeMissing: true }),
-    await ingestBatch(db, "himalayas", fetchHimalayas, { closeMissing: true }),
-    // Jobicy's feed only covers the last 7 days, so absence doesn't mean closed.
+    // Himalayas and Jobicy only return recent jobs, so absence doesn't mean closed; closeStale handles them.
+    await ingestBatch(db, "himalayas", fetchHimalayas, { closeMissing: false }),
     await ingestBatch(db, "jobicy", fetchJobicy, { closeMissing: false }),
+    { slug: "stale (himalayas/jobicy, 30+ days unseen)", seen: 0, created: 0, closed: await closeStale(db), error: null as string | null },
   ];
 }
 

@@ -182,3 +182,23 @@ export async function markClosed(db: Db, source: number, runStartedAt: Date): Pr
      returning p.id`, [source, runStartedAt.toISOString()]);
   return rows.length;
 }
+
+/** Sources that only return recent jobs: a job missing from their results is not evidence that it closed. */
+export const RECENT_ONLY_SOURCES = ["himalayas", "jobicy"];
+export const STALE_DAYS = 30;
+
+/**
+ * Close postings known only from recent-only sources once none of them has listed the posting for STALE_DAYS.
+ * (Postings also seen on a company board or a full board are closed by that source's own run.)
+ */
+export async function closeStale(db: Db, days = STALE_DAYS): Promise<number> {
+  const rows = await db.query(
+    `update postings p set is_active = false, closed_at = now()
+     where p.is_active
+       and not exists (select 1 from posting_sightings s join sources so on so.id = s.source_id
+                       where s.posting_id = p.id and so.slug <> all($1::text[]))
+       and not exists (select 1 from posting_sightings s where s.posting_id = p.id
+                       and s.last_seen_at >= now() - make_interval(days => $2::int))
+     returning p.id`, [RECENT_ONLY_SOURCES, days]);
+  return rows.length;
+}
