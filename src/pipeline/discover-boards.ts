@@ -1,0 +1,57 @@
+import { createPgDb, type Db } from "../lib/db.js";
+import { AGENCY, discoverBoard, discoveryCandidates, SEED_COMPANIES, type Candidate } from "../sources/discovery.js";
+import { allBoards } from "./ingest-companies.js";
+
+/** Find boards for up to `limit` uncovered companies per run (seed list first), and remember every attempt. */
+export async function runDiscovery(db: Db, limit = Number(process.env.DISCOVERY_LIMIT || 25)) {
+  const known = await allBoards(db);
+  const checked = new Set((await db.query<{ company_key: string }>(
+    `select company_key from board_discovery where checked_at > now() - interval '30 days'`)).map((r) => r.company_key));
+  const knownNames = new Set(known.map((b) => b.name.toLowerCase()));
+  const seeds: Candidate[] = SEED_COMPANIES.filter((s) => !checked.has(s.name.toLowerCase()) && !knownNames.has(s.name.toLowerCase()))
+    .map((s) => ({ ...s, applyUrls: [] }));
+  const fromPostings = await discoveryCandidates(db, known, limit);
+  const candidates = [...seeds, ...fromPostings].slice(0, limit);
+
+  const found: string[] = [];
+  let none = 0, agencies = 0;
+  for (const c of candidates) {
+    const key = c.name.toLowerCase();
+    if (AGENCY.test(c.name)) {
+      agencies++;
+      await db.query(`update companies set is_agency = true where lower(name) = $1`, [key]);
+      await db.query(`insert into board_discovery (company_key, name, domain, result) values ($1,$2,$3,'agency')
+                      on conflict (company_key) do update set checked_at = now(), result = 'agency'`, [key, c.name, c.domain]);
+      continue;
+    }
+    let result = "none";
+    try {
+      const f = await discoverBoard(c);
+      if (f) {
+        await db.query(
+          `insert into company_boards (name, domain, ats, org, workday_host, workday_site, discovered_from)
+           values ($1,$2,$3,$4,$5,$6,$7) on conflict (ats, org) do nothing`,
+          [c.name, c.domain, f.ats, f.org, f.workday?.host ?? null, f.workday?.site ?? null, f.via]);
+        result = `found:${f.ats}:${f.org}`;
+        found.push(`${c.name} -> ${f.ats}:${f.workday ? `${f.workday.host}/${f.workday.site}` : f.org} (${f.via})`);
+      } else none++;
+    } catch (e) {
+      result = `error:${(e as Error).message.slice(0, 200)}`;
+    }
+    await db.query(`insert into board_discovery (company_key, name, domain, result) values ($1,$2,$3,$4)
+                    on conflict (company_key) do update set checked_at = now(), result = excluded.result, domain = excluded.domain`,
+      [key, c.name, c.domain, result]);
+  }
+  return { checked: candidates.length, found, none, agencies };
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const db = createPgDb();
+  runDiscovery(db)
+    .then((r) => {
+      console.log(`board discovery: ${r.checked} companies checked, ${r.found.length} boards found, ${r.none} without a public board, ${r.agencies} agencies`);
+      for (const f of r.found) console.log(`  ${f}`);
+    })
+    .catch((e) => { console.error(e); process.exitCode = 1; })
+    .finally(() => db.close());
+}

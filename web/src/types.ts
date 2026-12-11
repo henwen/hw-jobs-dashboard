@@ -4,6 +4,8 @@ export interface Posting {
   company: string;
   domain: string | null;
   stage: string | null;
+  /** Recruiting agency posting on behalf of an unnamed client. */
+  agency?: boolean;
   title: string;
   role: string;
   seniority: string;

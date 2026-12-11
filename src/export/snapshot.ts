@@ -10,6 +10,7 @@ export interface SnapshotPosting {
   company: string;
   domain: string | null;
   stage: string | null;
+  agency?: boolean;
   title: string;
   role: string;
   seniority: string;
@@ -59,7 +60,7 @@ export async function buildSnapshot(db: Db): Promise<Snapshot> {
            (select count(*) from postings where last_seen_at < analysis_window_start()) as dated`);
 
   const rows = await db.query<Record<string, unknown>>(`
-    select p.id, c.name as company, c.domain, c.stage, p.title_raw as title, p.role_family, p.seniority,
+    select p.id, c.name as company, c.domain, c.stage, c.is_agency, p.title_raw as title, p.role_family, p.seniority,
            p.employment_type, coalesce(p.posted_at, p.first_seen_at) as posted, p.last_seen_at, p.closed_at,
            p.is_active, p.apply_url, p.years_experience_min, p.focus_area, p.design_system_work,
            p.portfolio_required, p.ai_product, p.extracted_at is not null as extracted,
@@ -83,6 +84,7 @@ export async function buildSnapshot(db: Db): Promise<Snapshot> {
     company: String(r.company),
     domain: (r.domain as string) ?? null,
     stage: (r.stage as string) ?? null,
+    agency: Boolean(r.is_agency),
     title: String(r.title),
     role: String(r.role_family),
     seniority: String(r.seniority),

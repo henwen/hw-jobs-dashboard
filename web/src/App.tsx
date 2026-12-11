@@ -384,7 +384,7 @@ function Table({ ps }: { ps: Posting[] }) {
           <tbody>
             {rows.slice(0, limit).map((p) => (
               <tr key={p.id}>
-                <td>{p.company}</td>
+                <td>{p.company}{p.agency && <> <span className="pill" title="Recruiting agency posting for an unnamed client">Agency</span></>}</td>
                 <td><a href={p.url} target="_blank" rel="noopener noreferrer">{p.title}</a><div className="muted" style={{ fontSize: 12 }}>{ROLE_LABEL[p.role]}</div></td>
                 <td className="muted">{SENIORITY_LABEL[p.seniority]}</td>
                 <td className="muted loc"><div className="clamp" title={placeText(p)}>{shortPlace(p) || "–"}</div></td>

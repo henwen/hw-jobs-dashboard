@@ -33,6 +33,9 @@ jobs:
       - name: Ingest designengineer.io
         if: ${{ github.event_name == 'schedule' || inputs.step == 'poll' }}
         run: npm run ingest
+      - name: Find new company job boards
+        if: ${{ always() && (github.event_name == 'schedule' || inputs.step == 'poll') }}
+        run: npm run discover
       - name: Ingest company ATS boards
         if: ${{ always() && (github.event_name == 'schedule' || inputs.step == 'poll') }}
         run: npm run ingest:companies

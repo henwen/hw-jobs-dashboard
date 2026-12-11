@@ -5,12 +5,20 @@ import { ashbyJobToEnriched, type AshbyJob } from "../enrich/ashby.js";
 import { enrichGreenhouse, enrichLever } from "../enrich/greenhouse-lever.js";
 import type { EnrichedJob } from "../enrich/types.js";
 import type { BoardPost } from "./designengineer.js";
+import { enrichWorkday, searchWorkday, workdayJobId, workdayJobUrl, workdayPostedOn } from "./workday.js";
 
 /**
  * Companies known for design engineering, polled straight from their public ATS job-board APIs.
  * Verified 2026-12-01 that each org slug returns jobs. Add more freely: { name, domain, ats, org }.
  */
-export interface CompanyBoard { name: string; domain: string; ats: "ashby" | "greenhouse" | "lever"; org: string }
+export interface CompanyBoard {
+  name: string;
+  domain: string | null;
+  ats: "ashby" | "greenhouse" | "lever" | "workday";
+  org: string;
+  /** Workday only: career-site host and site name. */
+  workday?: { host: string; site: string };
+}
 
 const A = (name: string, domain: string, org = name.toLowerCase()): CompanyBoard => ({ name, domain, ats: "ashby", org });
 const G = (name: string, domain: string, org = name.toLowerCase()): CompanyBoard => ({ name, domain, ats: "greenhouse", org });
@@ -66,6 +74,15 @@ export async function fetchCompanyBoard(db: Db | null, c: CompanyBoard): Promise
     if (hits.length && db) await storeRaw(db, r);
     return hits.map((j) => mk(j.id, j.title, j.jobUrl, [j.location, ...(j.secondaryLocations ?? []).map((l) => l.location)].filter(Boolean).join(" / ") || null, j.publishedAt ?? null, ashbyJobToEnriched(j)));
   }
+  if (c.ats === "workday") {
+    const site = { host: c.workday!.host, tenant: c.org, site: c.workday!.site };
+    const jobs = await searchWorkday(site);
+    return jobs.filter((j) => inScope(j.title)).map((j) => {
+      const p = mk(workdayJobId(j.externalPath), j.title, workdayJobUrl(site, j.externalPath), j.locationsText ?? null, workdayPostedOn(j.postedOn), null);
+      p.post.raw = { ...p.post.raw, externalPath: j.externalPath };
+      return p;
+    });
+  }
   if (c.ats === "greenhouse") {
     const r = await fetchText(`https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(c.org)}/jobs`, { headers: { accept: "application/json" } });
     if (r.status !== 200) throw new Error(`${c.name}: Greenhouse HTTP ${r.status}`);
@@ -84,7 +101,8 @@ export async function fetchCompanyBoard(db: Db | null, c: CompanyBoard): Promise
 }
 
 /** Detail fetch for ATSes whose list endpoint lacks description/pay. */
-export async function enrichCompanyPost(db: Db | null, c: CompanyBoard, jobId: string): Promise<EnrichedJob | null> {
+export async function enrichCompanyPost(db: Db | null, c: CompanyBoard, jobId: string, raw: Record<string, unknown> = {}): Promise<EnrichedJob | null> {
+  if (c.ats === "workday") return raw.externalPath ? enrichWorkday(db, { host: c.workday!.host, tenant: c.org, site: c.workday!.site }, String(raw.externalPath)) : null;
   if (c.ats === "greenhouse") return enrichGreenhouse(db, c.org, jobId);
   if (c.ats === "lever") return enrichLever(db, c.org, jobId);
   return null;
