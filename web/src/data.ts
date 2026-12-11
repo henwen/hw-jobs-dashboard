@@ -32,9 +32,20 @@ export interface Filters {
   seniority: string; // "all" | a seniority key
   workplace: "all" | Workplace;
   remoteFrom: RemoteFrom;
+  /** Annual USD. Hides postings whose top of range is below this; postings without pay stay. 0 = off. */
+  minPay: number;
   openOnly: boolean;
 }
-export const DEFAULT_FILTERS: Filters = { role: "design", seniority: "all", workplace: "all", remoteFrom: "any", openOnly: false };
+/** Default pay floor for the dashboard (annual USD, top of the posted range). */
+export const DEFAULT_MIN_PAY = 110_000;
+export const MIN_PAY_OPTIONS = [0, 90_000, 110_000, 130_000, 150_000, 175_000];
+export const DEFAULT_FILTERS: Filters = { role: "design", seniority: "all", workplace: "all", remoteFrom: "any", minPay: DEFAULT_MIN_PAY, openOnly: false };
+
+export function meetsMinPay(p: Posting, min: number) {
+  if (!min) return true;
+  const top = p.salaryMax ?? p.salaryMin ?? p.salaryMid;
+  return top == null || top >= min;
+}
 
 /** One workplace per posting: remote if any location allows it, else hybrid, else on-site. */
 export function workplaceOf(p: Posting): Workplace {
@@ -52,6 +63,7 @@ export function applyFilters(ps: Posting[], f: Filters): Posting[] {
     (f.seniority === "all" || p.seniority === f.seniority) &&
     (f.workplace === "all" || workplaceOf(p) === f.workplace) &&
     matchesRemoteFrom(p, f.remoteFrom) &&
+    meetsMinPay(p, f.minPay) &&
     (!f.openOnly || p.active));
 }
 

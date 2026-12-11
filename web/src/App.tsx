@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Posting, Snapshot } from "./types";
 import {
-  MIN_N, applyFilters, CATEGORY_LABEL, DEFAULT_FILTERS, DESIGN_ROLES, equityBySeniority, fmtDate, fmtInt, fmtMonth, fmtPct, fmtUsd,
+  DEFAULT_MIN_PAY, MIN_N, MIN_PAY_OPTIONS, applyFilters, CATEGORY_LABEL, DEFAULT_FILTERS, DESIGN_ROLES, equityBySeniority, fmtDate, fmtInt, fmtMonth, fmtPct, fmtUsd,
   headline, payByPlace, payBySeniority, payText, placeText, ROLE_LABEL, SENIORITY_LABEL, SENIORITY_ORDER, seniorityMix,
   skillDemand, skillPremium, skillTrend, timeAgo, workSignals, topPlaces, weeklyVolume, windowMonths, workplaceSplit, type Filters,
 } from "./data";
@@ -39,6 +39,7 @@ function readFilters(): Filters {
     seniority: q.get("level") ?? DEFAULT_FILTERS.seniority,
     workplace: (q.get("where") as Filters["workplace"]) ?? DEFAULT_FILTERS.workplace,
     remoteFrom: (q.get("from") as RemoteFrom) ?? DEFAULT_FILTERS.remoteFrom,
+    minPay: q.has("min") ? Number(q.get("min")) || 0 : DEFAULT_FILTERS.minPay,
     openOnly: q.get("open") === "1",
   };
 }
@@ -53,6 +54,7 @@ function Dashboard({ snap }: { snap: Snapshot }) {
     if (f.seniority !== "all") q.set("level", f.seniority);
     if (f.workplace !== "all") q.set("where", f.workplace);
     if (f.remoteFrom !== "any") q.set("from", f.remoteFrom);
+    if (f.minPay !== DEFAULT_FILTERS.minPay) q.set("min", String(f.minPay));
     if (f.openOnly) q.set("open", "1");
     history.replaceState(null, "", q.size ? `#${q}` : location.pathname);
   }, [f]);
@@ -120,6 +122,12 @@ function Dashboard({ snap }: { snap: Snapshot }) {
             {(Object.keys(REMOTE_FROM_LABEL) as RemoteFrom[]).map((k) => <option key={k} value={k}>{REMOTE_FROM_LABEL[k]}</option>)}
           </select>
         </label>
+        <label className="field">Min pay
+          <select value={f.minPay} onChange={(e) => set({ minPay: Number(e.target.value) })}
+            title="Hides postings whose top of range is below this (annual USD). Postings that don't list pay stay.">
+            {MIN_PAY_OPTIONS.map((v) => <option key={v} value={v}>{v ? `${fmtUsd(v)}+` : "No minimum"}</option>)}
+          </select>
+        </label>
         <label className="check"><input type="checkbox" checked={f.openOnly} onChange={(e) => set({ openOnly: e.target.checked })} />Open now</label>
         {JSON.stringify(f) !== JSON.stringify(DEFAULT_FILTERS) && <button className="reset" onClick={() => setF(DEFAULT_FILTERS)}>Reset</button>}
       </div>
@@ -161,7 +169,8 @@ function Dashboard({ snap }: { snap: Snapshot }) {
           <p>
             Only postings listed at some point in the last {snap.meta.windowMonths} months count (since {fmtDate(snap.meta.windowStart)}).
             The market moves fast, so older data is treated as dated and left out{snap.meta.datedExcluded ? ` (${fmtInt(snap.meta.datedExcluded)} postings excluded)` : ""}.
-            Medians need at least 3 postings with pay.
+            Medians need at least 3 postings with pay. By default, postings whose pay range tops out below {fmtUsd(DEFAULT_MIN_PAY)} a year are
+            hidden; postings that don’t list pay are kept.
           </p>
           <p><a href="https://github.com/henwen/hw-jobs-dashboard">Source on GitHub</a></p>
         </div>
