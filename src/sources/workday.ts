@@ -22,18 +22,19 @@ export const workdayJobId = (externalPath: string) => externalPath.split("_").at
 
 export async function searchWorkday(s: WorkdaySite, queries = WORKDAY_QUERIES): Promise<WorkdayListing[]> {
   const seen = new Map<string, WorkdayListing>();
-  let ok = 0;
+  let ok = 0, lastStatus = 0;
   for (const q of queries) {
     const r = await fetchText(`${api(s)}/jobs`, {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json" },
       body: JSON.stringify({ appliedFacets: {}, limit: 20, offset: 0, searchText: q }),
     });
+    lastStatus = r.status;
     if (r.status !== 200) continue;
     ok++;
     for (const j of (JSON.parse(r.body).jobPostings ?? []) as WorkdayListing[]) if (j.externalPath) seen.set(j.externalPath, j);
   }
-  if (!ok) throw new Error(`Workday ${s.host}/${s.site}: search failed`);
+  if (!ok) throw new Error(`Workday ${s.host}/${s.site}: search failed (HTTP ${lastStatus})`);
   return [...seen.values()];
 }
 
@@ -80,4 +81,10 @@ export function findWorkdaySites(html: string): WorkdaySite[] {
     out.set(`${s.host}/${s.site}`, s);
   }
   return [...out.values()];
+}
+
+/** Common Workday site names to try when the one we have doesn't answer. */
+export function siteVariants(tenant: string, site: string): string[] {
+  const T = tenant.charAt(0).toUpperCase() + tenant.slice(1);
+  return [...new Set([site, site.charAt(0).toUpperCase() + site.slice(1), "External", "Careers", "External_Careers", `${T}_Careers`, `${T}External`, `${T}Careers`])];
 }

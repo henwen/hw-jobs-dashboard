@@ -1,6 +1,6 @@
 import { createPgDb, type Db } from "../lib/db.js";
 import { AGENCY, discoverBoard, discoveryCandidates, SEED_COMPANIES, SEED_WORKDAY, type Candidate } from "../sources/discovery.js";
-import { searchWorkday } from "../sources/workday.js";
+import { searchWorkday, siteVariants } from "../sources/workday.js";
 import { allBoards } from "./ingest-companies.js";
 
 /** Find boards for up to `limit` uncovered companies per run (seed list first), and remember every attempt. */
@@ -23,13 +23,22 @@ export async function runDiscovery(db: Db, limit = Number(process.env.DISCOVERY_
     const key = `workday:${w.host}/${w.site}`.toLowerCase();
     if (knownWorkday.has(`${w.host}/${w.site}`.toLowerCase()) || checked.has(key)) continue;
     const tenant = w.host.split(".")[0]!;
-    const ok = await searchWorkday({ host: w.host, tenant, site: w.site }, ["engineer"]).then(() => true, () => false);
-    if (ok) {
+    let site: string | null = null;
+    const errors: string[] = [];
+    for (const v of siteVariants(tenant, w.site)) {
+      try { await searchWorkday({ host: w.host, tenant, site: v }, ["engineer"]); site = v; break; }
+      catch (e) { errors.push((e as Error).message.replace(/^Workday /, "")); }
+    }
+    const ok = !!site;
+    if (site) {
       await db.query(
         `insert into company_boards (name, domain, ats, org, workday_host, workday_site, discovered_from)
-         values ($1,$2,'workday',$3,$4,$5,'seed') on conflict (ats, org) do nothing`, [w.name, w.domain, tenant, w.host, w.site]);
-      found.push(`${w.name} -> workday:${w.host}/${w.site} (seed)`);
-    } else none++;
+         values ($1,$2,'workday',$3,$4,$5,'seed') on conflict (ats, org) do nothing`, [w.name, w.domain, tenant, w.host, site]);
+      found.push(`${w.name} -> workday:${w.host}/${site} (seed)`);
+    } else {
+      none++;
+      console.warn(`workday seed not found: ${w.name}: ${errors.slice(0, 3).join("; ")}`);
+    }
     await db.query(`insert into board_discovery (company_key, name, domain, result) values ($1,$2,$3,$4)
                     on conflict (company_key) do update set checked_at = now(), result = excluded.result`,
       [key, w.name, w.domain, ok ? `found:workday:${tenant}` : "none"]);
