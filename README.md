@@ -93,3 +93,18 @@ https://henwen.github.io/hw-jobs-dashboard/.
 - Local development: put a snapshot in `web/public/data/` (run `npm run export` with `DATABASE_URL`, or dispatch the Deploy
   dashboard workflow with "print snapshot" ticked), then `cd web && npm install && npm run dev`.
 - Filters are kept in the URL hash, so a filtered view can be shared (e.g. `#level=senior&where=remote`).
+
+## LinkedIn alert emails
+
+LinkedIn's terms don't allow scraping, so the dashboard never fetches linkedin.com. Instead, a Google Apps Script in the
+owner's Gmail (`tools/gmail-linkedin-alerts.gs`) sends the job-alert emails LinkedIn already sends to a private intake
+function in Supabase (`intake_linkedin_alert`, guarded by a secret). Each poll parses them (`npm run ingest:alerts`),
+matches jobs to postings already found on company boards, and adds the rest with source `linkedin-alerts`. Only job facts
+(company, title) appear in the Actions log; email bodies stay in the private `inbound_alert_emails` table.
+
+Setup (about 5 minutes):
+1. In the Supabase SQL editor run `select value from app_secrets where key = 'alert_intake_secret';` and copy the value.
+2. Go to https://script.google.com, create a project, and paste in `tools/gmail-linkedin-alerts.gs`.
+3. Project Settings -> Script properties: add `SUPABASE_URL` (https://<project-ref>.supabase.co), `SUPABASE_ANON_KEY`
+   (Supabase -> Project Settings -> API keys -> anon / publishable) and `INTAKE_SECRET` (step 1).
+4. Run `sendLinkedInAlerts` once and approve the Gmail permission, then run `installTrigger` (every 2 hours).

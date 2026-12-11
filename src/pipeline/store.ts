@@ -184,7 +184,7 @@ export async function markClosed(db: Db, source: number, runStartedAt: Date): Pr
 }
 
 /** Sources that only return recent jobs: a job missing from their results is not evidence that it closed. */
-export const RECENT_ONLY_SOURCES = ["himalayas", "jobicy"];
+export const RECENT_ONLY_SOURCES = ["himalayas", "jobicy", "linkedin-alerts"];
 export const STALE_DAYS = 30;
 
 /**

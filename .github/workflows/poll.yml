@@ -41,6 +41,9 @@ jobs:
         env:
           HIMALAYAS_API_KEY: ${{ secrets.HIMALAYAS_API_KEY }}
         run: npm run ingest:apis
+      - name: Read LinkedIn alert emails (sent by the Gmail script)
+        if: ${{ always() && (github.event_name == 'schedule' || inputs.step == 'poll') }}
+        run: npm run ingest:alerts
       - name: Backfill from Wayback Machine (last 6 months)
         if: ${{ inputs.step == 'backfill-wayback' }}
         run: npm run backfill:wayback
